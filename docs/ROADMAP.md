@@ -45,7 +45,8 @@ frontend.
 - [ ] Measure the LLM classifier against the same evaluation set (needs an API key)
 - [x] Production image: one container serving the API and the frontend, `prod` profile, built in CI
       ([DEPLOYMENT.md](DEPLOYMENT.md))
-- [ ] Public read-only deployment with a link (moved ahead of Milestone 3: it needs no accounts)
+- [x] Public read-only deployment: [init-yddc.onrender.com](https://init-yddc.onrender.com) (Render web
+      service from the Dockerfile, Neon PostgreSQL in Frankfurt)
 
 ## Milestone 3 — Users
 
