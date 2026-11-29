@@ -59,3 +59,13 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The production image (frontend + backend in one jar) must keep building; it is not pushed anywhere.
+      - name: Build the image
+        run: docker build --tag init:ci .
