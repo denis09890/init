@@ -42,6 +42,7 @@ All code lives under `dev.init`, packaged by feature.
 | `classification` | `PostingClassifier` interface and the rule-based implementation. Pure functions, no I/O. |
 | `posting` | Posting domain model, persistence, search queries and the public REST API. |
 | `common` | Cross-cutting configuration, error handling (`ProblemDetail`), utilities. |
+| `account` | Sign-in with GitHub or Google (OAuth2), the `users` table and profiles, CSRF and session rules (`SecurityConfiguration`). |
 
 Dependency rules:
 
