@@ -377,6 +377,10 @@ talks to the REST API above. In development the Vite server proxies `/api` to th
 - `dev`: local PostgreSQL from Docker Compose, manual ingestion endpoint enabled, first scheduled
   ingestion 10 seconds after startup.
 - `test`: PostgreSQL from Testcontainers, scheduler disabled.
+- `prod`: used by the Docker image ([DEPLOYMENT.md](DEPLOYMENT.md)); listens on `PORT`, trusts the
+  hosting proxy, small connection pool. The image serves the built frontend as static files, and
+  `FrontendRoutesController` returns `index.html` for the frontend's own routes (`/postings/42`) so a
+  reloaded page still works.
 - Ingestion and HTTP behaviour is tuned with `init.ingestion.*` (scheduler on/off, interval, initial
   delay, parallel sources) and `init.http.*` (timeouts, per-host concurrency and spacing, retries);
   the defaults are listed in `application.yaml`.
