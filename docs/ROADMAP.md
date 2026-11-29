@@ -54,7 +54,8 @@ frontend.
 
 - [x] Accounts and profiles: sign-in with GitHub or Google, profile with field of study, year, skills
       and preferred cities, account deletion ([ADR 0008](adr/0008-accounts-with-oauth2-login.md))
-- [ ] Match score with an explanation
+- [x] Match score with an explanation, a "For you" page with recommendations
+      ([ADR 0009](adr/0009-explainable-match-score.md))
 - [ ] Saved searches and email alerts (outbox pattern)
 - [ ] Application tracker (Saved → Applied → Interview → Offer)
 - [ ] Deadline calendar and "Hiring now" section

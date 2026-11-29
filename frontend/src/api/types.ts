@@ -84,6 +84,22 @@ export interface Me {
   profile: Profile
 }
 
+/** How well a posting fits the signed-in user's profile (`GET /api/me/matches`). */
+export interface MatchScore {
+  postingId: number
+  /** 0-100. */
+  score: number
+  matchedSkills: string[]
+  missingSkills: string[]
+  /** One short sentence per part of the score, most important first. */
+  reasons: string[]
+}
+
+export interface Recommendation {
+  posting: Posting
+  match: MatchScore
+}
+
 export interface Page<T> {
   items: T[]
   page: number

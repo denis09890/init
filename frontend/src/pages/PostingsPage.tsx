@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { COMPANIES_URL, postingsUrl } from '../api/endpoints.ts'
-import type { Company, Page, Posting } from '../api/types.ts'
+import { COMPANIES_URL, matchesUrl, ME_URL, postingsUrl } from '../api/endpoints.ts'
+import type { Company, MatchScore, Me, Page, Posting } from '../api/types.ts'
 import { useJson } from '../api/useJson.ts'
 import FilterPanel from '../components/FilterPanel.tsx'
 import Pagination from '../components/Pagination.tsx'
@@ -22,6 +22,11 @@ export default function PostingsPage() {
   const filters = parseFilters(params)
   const postings = useJson<Page<Posting>>(postingsUrl(filters))
   const companies = useJson<Company[]>(COMPANIES_URL)
+  const me = useJson<Me>(ME_URL)
+  const ids = postings.data?.items.map((posting) => posting.id) ?? []
+  // scores only for a signed-in user, and only for the page on screen
+  const matches = useJson<MatchScore[]>(me.data && ids.length > 0 ? matchesUrl(ids) : null)
+  const matchById = new Map((matches.data ?? []).map((match) => [match.postingId, match]))
   const [filtersOpen, setFiltersOpen] = useState(false)
   useDocumentTitle(DEFAULT_TITLE)
 
@@ -69,7 +74,7 @@ export default function PostingsPage() {
         <ul className={`space-y-4 transition-opacity ${postings.loading ? 'opacity-60' : ''}`}>
           {page.items.map((posting) => (
             <li key={posting.id}>
-              <PostingCard posting={posting} from={from} />
+              <PostingCard posting={posting} from={from} match={matchById.get(posting.id)} />
             </li>
           ))}
         </ul>

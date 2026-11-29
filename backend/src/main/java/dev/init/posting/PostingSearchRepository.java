@@ -74,6 +74,26 @@ public class PostingSearchRepository {
 		return jdbc.sql(SELECT + "where p.id = :id").param("id", id).query(PostingSearchRepository::map).optional();
 	}
 
+	/** Postings by id, open or closed, in no particular order; unknown ids are left out. */
+	public List<PostingResponse> findByIds(java.util.Collection<Long> ids) {
+		if (ids.isEmpty()) {
+			return List.of();
+		}
+		return jdbc.sql(SELECT + "where p.id in (:ids)").param("ids", List.copyOf(ids))
+			.query(PostingSearchRepository::map)
+			.list();
+	}
+
+	/** What the default feed shows (open, early career, in Romania, not duplicates), newest first. */
+	public List<PostingResponse> findFeed(int limit) {
+		return jdbc
+			.sql(SELECT + "where " + Query.of(PostingSearchRequest.defaults()).where()
+					+ " order by p.posted_at desc nulls last, p.id desc limit :limit")
+			.param("limit", limit)
+			.query(PostingSearchRepository::map)
+			.list();
+	}
+
 	private record Query(String where, String orderBy, Map<String, Object> params) {
 
 		static Query of(PostingSearchRequest request) {

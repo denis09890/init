@@ -23,14 +23,18 @@ export interface JsonResource<T> {
 
 /**
  * Loads JSON from `url` whenever it changes. A request that is no longer wanted is
- * aborted, and an outcome is only used for the request it belongs to.
+ * aborted, and an outcome is only used for the request it belongs to. A `null` url loads
+ * nothing (for data that only exists in some states, such as a signed-in user's scores).
  */
-export function useJson<T>(url: string): JsonResource<T> {
+export function useJson<T>(url: string | null): JsonResource<T> {
   const [attempt, setAttempt] = useState(0)
   const [settled, setSettled] = useState<Settled<T> | null>(null)
   const key = `${attempt}|${url}`
 
   useEffect(() => {
+    if (url === null) {
+      return
+    }
     const controller = new AbortController()
     getJson<T>(url, controller.signal).then(
       (data) => {
@@ -47,6 +51,9 @@ export function useJson<T>(url: string): JsonResource<T> {
     return () => controller.abort()
   }, [url, key])
 
+  if (url === null) {
+    return { data: null, error: null, loading: false, retry: () => setAttempt((value) => value + 1) }
+  }
   const current = settled !== null && settled.key === key
   return {
     data: settled?.data ?? null,

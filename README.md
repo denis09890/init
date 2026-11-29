@@ -34,6 +34,9 @@ Implemented so far:
 - Duplicate detection: a role a company publishes twice (or on two platforms) appears once
 - Skills extraction: the technologies, tools and languages a posting asks for
 - Accounts: sign in with GitHub or Google and keep a profile (field of study, year, skills, cities)
+- Explained match score for signed-in users ("82% match · You have Java and SQL · Missing Docker") and a
+  "For you" page ranking the postings that fit the profile best
+  ([ADR 0009](docs/adr/0009-explainable-match-score.md))
 - Optional LLM second pass (Groq, strict JSON schema) that refines the rules' classification,
   cached by content and measured on the same labelled set
 - Rule-based early-career classification in English and Romanian (opportunity type, domain, location),
@@ -45,7 +48,6 @@ Implemented so far:
 Planned (see the [roadmap](docs/ROADMAP.md)):
 
 - LLM-assisted classification with a labeled evaluation set
-- User profiles with an explained match score ("80% match: you have Java and SQL; missing Docker")
 - Saved searches with email and Telegram alerts
 - Deadline calendar, application tracker, company history pages, public market insights
 

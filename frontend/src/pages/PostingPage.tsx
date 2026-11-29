@@ -2,9 +2,10 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError } from '../api/client.ts'
-import { postingUrl } from '../api/endpoints.ts'
-import type { Posting } from '../api/types.ts'
+import { matchesUrl, ME_URL, postingUrl } from '../api/endpoints.ts'
+import type { MatchScore, Me, Posting } from '../api/types.ts'
 import { useJson } from '../api/useJson.ts'
+import MatchSummary from '../components/MatchSummary.tsx'
 import PostingBadges from '../components/PostingBadges.tsx'
 import { ErrorPanel, LoadingDetail } from '../components/StatusViews.tsx'
 import { formatDate, formatLocations } from '../lib/format.ts'
@@ -20,6 +21,9 @@ export default function PostingPage() {
   const resource = useJson<Posting>(postingUrl(id))
   // while another posting is loading, data may still be the previous one
   const posting = resource.data !== null && String(resource.data.id) === id ? resource.data : null
+  const me = useJson<Me>(ME_URL)
+  const matches = useJson<MatchScore[]>(me.data && posting ? matchesUrl([posting.id]) : null)
+  const match = matches.data?.find((candidate) => candidate.postingId === posting?.id)
 
   useDocumentTitle(posting ? `${posting.title} · ${posting.company.name} | Init` : DEFAULT_TITLE)
   useEffect(() => {
@@ -67,6 +71,21 @@ export default function PostingPage() {
       <div className="mt-4">
         <PostingBadges posting={posting} />
       </div>
+
+      {match && (
+        <section className="card mt-6 p-4" aria-labelledby="match-heading">
+          <h2 id="match-heading" className="text-sm font-medium text-slate-500 dark:text-slate-400">
+            How well it fits your profile
+          </h2>
+          <div className="mt-2">
+            <MatchSummary match={match} detailed />
+          </div>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Based on your <Link to="/profile" className="underline">profile</Link> and what the posting
+            says. A simple explained estimate, not a verdict.
+          </p>
+        </section>
+      )}
 
       <dl className="card mt-6 grid gap-4 p-4 sm:grid-cols-2">
         <Detail label="Location">{formatLocations(posting.locations)}</Detail>
