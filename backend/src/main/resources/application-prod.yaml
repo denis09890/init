@@ -1,0 +1,21 @@
+# Production: the Docker image sets SPRING_PROFILES_ACTIVE=prod. Addresses and secrets come from
+# environment variables (DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD, or SPRING_DATASOURCE_URL
+# for a full JDBC URL such as a managed database with ?sslmode=require); see docs/DEPLOYMENT.md.
+server:
+  # hosting platforms tell the app which port to listen on
+  port: ${PORT:8080}
+  shutdown: graceful
+  # behind the platform's HTTPS proxy
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    hikari:
+      # free database plans allow few connections
+      maximum-pool-size: 5
+
+init:
+  ingestion:
+    initial-delay: PT2M
+    # keep below the pool size
+    max-parallel-sources: 2

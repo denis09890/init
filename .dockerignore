@@ -1,0 +1,15 @@
+# Only the sources go into the build context: no build output, no secrets, no local notes.
+.git
+**/node_modules
+frontend/dist
+backend/target
+.env
+.env.*
+!.env.example
+CLAUDE.md
+.claude
+.vscode
+.idea
+**/*.log
+docs
+scripts
