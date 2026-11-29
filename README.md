@@ -37,6 +37,11 @@ Implemented so far:
 - Explained match score for signed-in users ("82% match · You have Java and SQL · Missing Docker") and a
   "For you" page ranking the postings that fit the profile best
   ([ADR 0009](docs/adr/0009-explainable-match-score.md))
+- Application tracker: save a posting and move it through Saved → Applied → Interview → Offer (or
+  Rejected), with a private note
+- Saved searches with a "new since your last visit" count and optional daily email alerts, sent through
+  a transactional outbox and Brevo's HTTP API ([ADR 0010](docs/adr/0010-email-alerts-through-an-outbox.md))
+- "Hiring now": the companies with the most early-career postings in the last 14 days
 - Optional LLM second pass (Groq, strict JSON schema) that refines the rules' classification,
   cached by content and measured on the same labelled set
 - Rule-based early-career classification in English and Romanian (opportunity type, domain, location),
@@ -47,9 +52,7 @@ Implemented so far:
 
 Planned (see the [roadmap](docs/ROADMAP.md)):
 
-- LLM-assisted classification with a labeled evaluation set
-- Saved searches with email and Telegram alerts
-- Deadline calendar, application tracker, company history pages, public market insights
+- Telegram alerts, company history pages, public market insights
 
 ## Architecture
 
@@ -88,8 +91,9 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Privacy
 
 Signing in is optional; browsing never needs an account. Init stores no passwords: you sign in with
-GitHub or Google, and Init keeps only your provider user id, display name, the email the provider shares
-and the profile you fill in. "Delete my account" on the profile page removes all of it
+GitHub or Google, and Init keeps only your provider user id, display name, the email the provider shares,
+the profile you fill in, the postings you track and your saved searches. Email alerts go through Brevo
+only if you switch them on. "Delete my account" on the profile page removes all of it
 ([ADR 0008](docs/adr/0008-accounts-with-oauth2-login.md)).
 
 ## Data sources and legal stance

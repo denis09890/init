@@ -44,6 +44,8 @@ All code lives under `dev.init`, packaged by feature.
 | `common` | Cross-cutting configuration, error handling (`ProblemDetail`), utilities. |
 | `account` | Sign-in with GitHub or Google (OAuth2), the `users` table and profiles, CSRF and session rules (`SecurityConfiguration`). |
 | `match` | The explained match score between a profile and a posting, and recommendations for the signed-in user. Depends on `account` and on `posting`'s read side; neither depends on it. |
+| `tracker` | The application tracker: postings a user follows, with a status and a private note. |
+| `alert` | Saved searches, the alert digest, the email outbox and the Brevo sender ([ADR 0010](adr/0010-email-alerts-through-an-outbox.md)). |
 
 Dependency rules:
 
@@ -246,6 +248,23 @@ profile has), place 25 (remote or in a preferred city), stage 15 (internships fo
 graduate roles from year 3), field 10 (the domain the field of study usually leads to). What the profile
 leaves empty counts half. It is a pure function computed on request; nothing is stored.
 
+### Application tracker, saved searches and alerts
+
+The tracker keeps one row per user and posting (`applications`) with a status (`SAVED`, `APPLIED`,
+`INTERVIEW`, `OFFER`, `REJECTED`) and a private note; a closed posting stays in the tracker and is shown
+as no longer listed.
+
+A saved search (`saved_searches`) stores the feed's query string, so it means exactly what the page URL
+means (ADR 0005). `SavedSearchQuery` reads it back into a `PostingSearchRequest` and refuses unknown
+parameters and values the feed would reject. Its "new" count is the postings first seen after the search
+was last opened.
+
+Alerts ([ADR 0010](adr/0010-email-alerts-through-an-outbox.md)): every 5 minutes, while alerts are
+configured, `AlertDigest` takes the searches whose last alert is a day old, writes one email per user
+with their new postings into `email_outbox` and advances `last_alerted_at` in the same transaction;
+`OutboxDispatcher` then sends the outbox through `BrevoEmailSender` and records each result, retrying a
+failed email up to 5 times. Everything a user owns is deleted with the account (`on delete cascade`).
+
 ## Data model
 
 Flyway owns the schema; Hibernate only validates it. Enum-like columns are `varchar` with a `CHECK`
@@ -324,6 +343,13 @@ Indexes support the feed filters: `(is_early_career, location_eligible, status, 
 | `GET /api/companies` | Active companies with their open and early-career posting counts. |
 | `GET /api/me/matches?ids=1,2` | Signed in only: the match score of each given posting (at most 100 ids). |
 | `GET /api/me/recommendations?size=20` | Signed in only: the best-fitting open early-career postings with their scores (size 1-50). |
+| `GET /api/me/applications` | Signed in only: the tracked postings with status and note, most recently changed first. |
+| `PUT /api/me/applications/{postingId}` | Signed in only: track a posting or change its `status` and `note`. `DELETE` stops tracking it. |
+| `GET /api/me/searches`, `POST /api/me/searches` | Signed in only: the saved searches with their new-posting counts; save one (`name`, `query`, `emailAlerts`, at most 20). |
+| `PUT /api/me/searches/{id}`, `DELETE /api/me/searches/{id}` | Signed in only: change or delete a saved search. |
+| `POST /api/me/searches/{id}/viewed` | Signed in only: the search was opened, its postings are no longer new. |
+| `GET /api/companies/hiring-now` | The companies with the most early-career postings in the last 14 days. |
+| `POST /api/admin/alerts/run` | Queues every alert now and sends the outbox, `dev` profile only. |
 | `POST /api/admin/ingestion/run` | Manual ingestion trigger, `dev` profile only; returns when every source is done. |
 | `GET /api/admin/evaluation/sample` | Sample of stored postings for labelling, `dev` profile only ([EVALUATION.md](EVALUATION.md)). |
 | `POST /api/admin/llm/run?limit=10` | One LLM classification pass, `dev` profile only; does nothing unless the LLM is enabled. |
