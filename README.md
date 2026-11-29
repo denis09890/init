@@ -5,6 +5,9 @@
 [![CI](https://github.com/denis09890/init/actions/workflows/ci.yml/badge.svg)](https://github.com/denis09890/init/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-Milestone%201%20complete-brightgreen)
 
+**Live demo: [init-yddc.onrender.com](https://init-yddc.onrender.com)**. It runs on a free instance that
+sleeps after 15 minutes without visitors, so the first page can take about a minute to load.
+
 Init collects internships, summer practice, working-student roles, graduate and trainee programs and
 junior positions from public company sources, classifies them, and makes them searchable in a single feed.
 It covers **all fields** (IT, engineering, finance, marketing, HR, legal and more) for students and

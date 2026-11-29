@@ -33,6 +33,18 @@ docker run --rm -p 8080:8080 --env-file .env -e DB_HOST=host.docker.internal ini
 Open http://localhost:8080: the same pages as with `npm run dev`, now served by Spring Boot.
 `host.docker.internal` lets the container reach the database published on the host.
 
+## The public instance
+
+[init-yddc.onrender.com](https://init-yddc.onrender.com) runs on free plans:
+
+- **Render** web service (512 MB, 0.1 CPU) built from the `Dockerfile` on every merge to `main`, in
+  Frankfurt, with health check `/actuator/health`. It sleeps after 15 minutes without traffic and wakes
+  up on the next request in about a minute.
+- **Neon** PostgreSQL 18 in AWS Frankfurt (`eu-central-1`), permanent free plan, 1 GB. The service
+  connects to the direct (not pooled) endpoint with `sslmode=require`, set through
+  `SPRING_DATASOURCE_URL`, `DB_USERNAME` and `DB_PASSWORD` in Render's environment settings. The
+  database also scales to zero when idle.
+
 ## On a hosting platform
 
 Any platform that builds a Dockerfile from a GitHub repository works the same way:
