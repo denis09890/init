@@ -25,6 +25,11 @@ public class SkillExtractor {
 
 	static final Map<String, List<String>> SKILLS = skills();
 
+	/** Every skill name the extractor knows, in vocabulary order; profiles choose from these. */
+	public List<String> vocabulary() {
+		return List.copyOf(SKILLS.keySet());
+	}
+
 	public List<String> extract(NormalizedJob job) {
 		MatchText text = MatchText.of(job.title(), job.description());
 		if (text.isEmpty()) {
