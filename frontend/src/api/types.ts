@@ -100,6 +100,39 @@ export interface Recommendation {
   match: MatchScore
 }
 
+/** Where an application stands, in the order it usually goes; REJECTED can follow any step. */
+export const APPLICATION_STATUSES = ['SAVED', 'APPLIED', 'INTERVIEW', 'OFFER', 'REJECTED'] as const
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
+
+/** A posting in the signed-in user's tracker (`GET /api/me/applications`). */
+export interface TrackedApplication {
+  posting: Posting
+  status: ApplicationStatus
+  note: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+/** A saved search (`GET /api/me/searches`). */
+export interface SavedSearch {
+  id: number
+  name: string
+  /** The postings API query string, e.g. `q=java&city=cluj`; also the page URL's query. */
+  query: string
+  emailAlerts: boolean
+  /** Postings first seen since the search was last opened. */
+  newPostings: number
+  lastViewedAt: string
+  createdAt: string
+}
+
+/** A company with many recent early-career postings (`GET /api/companies/hiring-now`). */
+export interface HiringCompany {
+  name: string
+  slug: string
+  newPostings: number
+}
+
 export interface Page<T> {
   items: T[]
   page: number

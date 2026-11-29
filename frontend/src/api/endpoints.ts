@@ -15,6 +15,25 @@ export const LOGOUT_URL = '/api/logout'
 
 export const RECOMMENDATIONS_URL = '/api/me/recommendations'
 
+export const APPLICATIONS_URL = '/api/me/applications'
+
+export const SEARCHES_URL = '/api/me/searches'
+
+export const HIRING_NOW_URL = '/api/companies/hiring-now'
+
+export function applicationUrl(postingId: number): string {
+  return `${APPLICATIONS_URL}/${postingId}`
+}
+
+export function savedSearchUrl(id: number): string {
+  return `${SEARCHES_URL}/${id}`
+}
+
+/** Marks a saved search as opened, so its postings stop counting as new. */
+export function savedSearchViewedUrl(id: number): string {
+  return `${SEARCHES_URL}/${id}/viewed`
+}
+
 /** Scores for the given postings, for the signed-in user. */
 export function matchesUrl(ids: number[]): string {
   return `/api/me/matches?ids=${ids.join(',')}`

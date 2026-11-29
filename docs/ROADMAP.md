@@ -56,9 +56,11 @@ frontend.
       and preferred cities, account deletion ([ADR 0008](adr/0008-accounts-with-oauth2-login.md))
 - [x] Match score with an explanation, a "For you" page with recommendations
       ([ADR 0009](adr/0009-explainable-match-score.md))
-- [ ] Saved searches and email alerts (outbox pattern)
-- [ ] Application tracker (Saved → Applied → Interview → Offer)
-- [ ] Deadline calendar and "Hiring now" section
+- [x] Saved searches with new-posting counts and daily email alerts (transactional outbox, Brevo HTTP
+      API; [ADR 0010](adr/0010-email-alerts-through-an-outbox.md))
+- [x] Application tracker (Saved → Applied → Interview → Offer, or Rejected) with private notes
+- [x] "Hiring now" section (companies with the most early-career postings in the last 14 days)
+- [ ] ~~Deadline calendar~~: dropped, the job-board APIs Init reads almost never publish a deadline
 
 ## Milestone 4 — Growth
 

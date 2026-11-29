@@ -23,14 +23,23 @@ export default function PrivacyPage() {
           <li>
             The profile you choose to fill in: field of study, year of study, skills and preferred cities.
           </li>
+          <li>
+            The postings you save to your applications, with the status and the private note you give them.
+          </li>
+          <li>
+            Your saved searches (a name and the filters) and whether you want email alerts for them. Alert emails
+            waiting to be sent are kept until they are sent, and for 30 days afterwards.
+          </li>
           <li>A session cookie that keeps you signed in, and a security cookie that protects your changes.</li>
         </ul>
       </Section>
 
       <Section title="What Init does with it">
         <p>
-          Only what you see on the site: showing your profile and, as features arrive, matching postings to it.
-          Init does not sell or share your data, shows no advertising and uses no tracking or analytics cookies.
+          Only what you see on the site: your profile and the match score built on it, your applications and saved
+          searches. If you switch on email alerts, your email address and the list of new postings go to Brevo, the
+          service that delivers the email, and nothing else. Init does not sell or share your data, shows no
+          advertising and uses no tracking or analytics cookies.
         </p>
       </Section>
 
@@ -44,7 +53,8 @@ export default function PrivacyPage() {
       <Section title="How long, and how to delete it">
         <p>
           Your data stays until you delete your account. On your profile page, &ldquo;Delete my account&rdquo;
-          removes your account and profile at once. Signing out ends your session.
+          removes your account, profile, applications, saved searches and pending emails at once. Signing out ends
+          your session.
         </p>
       </Section>
 

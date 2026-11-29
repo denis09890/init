@@ -13,6 +13,7 @@ builds the frontend, puts it inside the Spring Boot jar as static files and star
 | `PORT` | Port to listen on; set by most platforms, 8080 otherwise. |
 | `LLM_ENABLED`, `GROQ_API_KEY` | Optional LLM classifier ([ADR 0007](adr/0007-llm-classifier.md)); off when unset. |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign-in ([ADR 0008](adr/0008-accounts-with-oauth2-login.md)); a provider without both values is switched off. Register the callback `https://<host>/login/oauth2/code/github` (and `/google`). |
+| `ALERTS_ENABLED`, `BREVO_API_KEY`, `ALERTS_SENDER_EMAIL`, `PUBLIC_BASE_URL` | Optional email alerts for saved searches ([ADR 0010](adr/0010-email-alerts-through-an-outbox.md)). `ALERTS_ENABLED=true`, a Brevo API key, a sender address verified in Brevo, and the public URL the links in the emails point to (e.g. `https://init-yddc.onrender.com`). Off when unset. |
 
 Secrets go into the platform's secret settings, never into the repository.
 
@@ -63,7 +64,12 @@ before it reaches the platform.
 
 - **Memory.** The JVM uses at most 75% of the container's memory (`-XX:MaxRAMPercentage=75`); 512 MB
   is enough for the current catalog.
-- **Sleeping instances.** Free plans often stop an idle service. The scheduled ingestion then runs
-  only while the service is awake; data stays in the database.
+- **Sleeping instances.** Free plans often stop an idle service. The scheduled ingestion and the email
+  alerts then run only while the service is awake; data stays in the database, and alerts that became
+  due while it slept go out a few minutes after it wakes up.
+- **Brevo API key.** Create it with restricted access (only "Transactional email: All") and without IP
+  restrictions: free web services have no fixed outgoing IP. Brevo expires a key after 90 days without
+  use; if no alert was sent in that time, generate a new one (the logs show `Sending email ... failed`
+  with an authentication error).
 - **Data stored.** Postings outside Romania from large boards are stored too (see "Duplicates" and the
   connector notes in [ARCHITECTURE.md](ARCHITECTURE.md)); a few thousand rows fit any free database plan.
