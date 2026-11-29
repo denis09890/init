@@ -13,9 +13,15 @@ export default function AccountMenu() {
 
   if (me.data) {
     return (
-      <div className="flex items-center gap-3 text-sm">
+      <nav aria-label="Your account" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <Link to="/for-you" className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400">
           For you
+        </Link>
+        <Link to="/applications" className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400">
+          Applications
+        </Link>
+        <Link to="/searches" className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400">
+          Searches
         </Link>
         <Link to="/profile" className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400">
           {me.data.displayName ?? 'Your profile'}
@@ -23,7 +29,7 @@ export default function AccountMenu() {
         <button type="button" className="btn-secondary px-3 py-1" onClick={() => void signOut()}>
           Sign out
         </button>
-      </div>
+      </nav>
     )
   }
 

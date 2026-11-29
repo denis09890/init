@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
-import type { MatchScore, Posting } from '../api/types.ts'
+import type { ApplicationStatus, MatchScore, Posting } from '../api/types.ts'
 import { formatLocations, postedLabel } from '../lib/format.ts'
+import { APPLICATION_STATUS_LABELS } from '../lib/labels.ts'
 import MatchSummary from './MatchSummary.tsx'
 import PostingBadges from './PostingBadges.tsx'
 
@@ -10,9 +11,11 @@ interface PostingCardProps {
   from: string
   /** Shown to signed-in users. */
   match?: MatchScore
+  /** Where the signed-in user's application stands, when they track this posting. */
+  status?: ApplicationStatus
 }
 
-export default function PostingCard({ posting, from, match }: PostingCardProps) {
+export default function PostingCard({ posting, from, match, status }: PostingCardProps) {
   return (
     <article className="card p-4 transition-colors hover:border-indigo-300 dark:hover:border-indigo-700">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
@@ -25,7 +28,14 @@ export default function PostingCard({ posting, from, match }: PostingCardProps) 
             {posting.title}
           </Link>
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">{postedLabel(posting)}</p>
+        <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+          {status && (
+            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+              {APPLICATION_STATUS_LABELS[status]}
+            </span>
+          )}
+          {postedLabel(posting)}
+        </p>
       </div>
 
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">

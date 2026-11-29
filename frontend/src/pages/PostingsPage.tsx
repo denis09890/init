@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { COMPANIES_URL, matchesUrl, ME_URL, postingsUrl } from '../api/endpoints.ts'
-import type { Company, MatchScore, Me, Page, Posting } from '../api/types.ts'
+import { APPLICATIONS_URL, COMPANIES_URL, matchesUrl, ME_URL, postingsUrl } from '../api/endpoints.ts'
+import type { Company, MatchScore, Me, Page, Posting, TrackedApplication } from '../api/types.ts'
 import { useJson } from '../api/useJson.ts'
 import FilterPanel from '../components/FilterPanel.tsx'
+import HiringNow from '../components/HiringNow.tsx'
 import Pagination from '../components/Pagination.tsx'
 import PostingCard from '../components/PostingCard.tsx'
+import SaveSearch from '../components/SaveSearch.tsx'
 import { EmptyState, ErrorPanel, LoadingList } from '../components/StatusViews.tsx'
 import {
   activeFilterCount,
@@ -15,6 +17,7 @@ import {
   toSearchParams,
 } from '../lib/filters.ts'
 import type { FilterPatch } from '../lib/filters.ts'
+import { statusByPosting } from '../lib/tracker.ts'
 import { DEFAULT_TITLE, useDocumentTitle } from '../lib/useDocumentTitle.ts'
 
 export default function PostingsPage() {
@@ -27,6 +30,8 @@ export default function PostingsPage() {
   // scores only for a signed-in user, and only for the page on screen
   const matches = useJson<MatchScore[]>(me.data && ids.length > 0 ? matchesUrl(ids) : null)
   const matchById = new Map((matches.data ?? []).map((match) => [match.postingId, match]))
+  const tracked = useJson<TrackedApplication[]>(me.data ? APPLICATIONS_URL : null)
+  const statusById = statusByPosting(tracked.data ?? [])
   const [filtersOpen, setFiltersOpen] = useState(false)
   useDocumentTitle(DEFAULT_TITLE)
 
@@ -74,7 +79,12 @@ export default function PostingsPage() {
         <ul className={`space-y-4 transition-opacity ${postings.loading ? 'opacity-60' : ''}`}>
           {page.items.map((posting) => (
             <li key={posting.id}>
-              <PostingCard posting={posting} from={from} match={matchById.get(posting.id)} />
+              <PostingCard
+                posting={posting}
+                from={from}
+                match={matchById.get(posting.id)}
+                status={statusById.get(posting.id)}
+              />
             </li>
           ))}
         </ul>
@@ -108,7 +118,13 @@ export default function PostingsPage() {
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400" aria-live="polite">
             {summarize(page, postings.loading)}
           </p>
+          {me.data && activeFilters > 0 && (
+            <div className="mt-3">
+              <SaveSearch filters={filters} canEmail={me.data.email !== null} />
+            </div>
+          )}
         </header>
+        {activeFilters === 0 && filters.page === 0 && <HiringNow />}
         {renderResults()}
       </section>
     </div>

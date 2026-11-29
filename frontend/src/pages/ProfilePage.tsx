@@ -82,7 +82,7 @@ function ProfileForm({ me, vocabulary }: ProfileFormProps) {
   }
 
   async function deleteAccount() {
-    if (!window.confirm('Delete your account and your profile? This cannot be undone.')) {
+    if (!window.confirm('Delete your account, profile, applications and saved searches? This cannot be undone.')) {
       return
     }
     try {
@@ -166,7 +166,8 @@ function ProfileForm({ me, vocabulary }: ProfileFormProps) {
       <div className="mt-8 border-t border-slate-200 pt-4 dark:border-slate-800">
         <h2 className="text-sm font-medium">Delete account</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Removes your account and profile from Init. Your GitHub or Google account is not affected.
+          Removes your account, profile, applications and saved searches from Init. Your GitHub or Google account is
+          not affected.
         </p>
         <button type="button" className="btn-secondary mt-3" onClick={() => void deleteAccount()}>
           Delete my account

@@ -2,11 +2,12 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError } from '../api/client.ts'
-import { matchesUrl, ME_URL, postingUrl } from '../api/endpoints.ts'
-import type { MatchScore, Me, Posting } from '../api/types.ts'
+import { APPLICATIONS_URL, matchesUrl, ME_URL, postingUrl } from '../api/endpoints.ts'
+import type { MatchScore, Me, Posting, TrackedApplication } from '../api/types.ts'
 import { useJson } from '../api/useJson.ts'
 import MatchSummary from '../components/MatchSummary.tsx'
 import PostingBadges from '../components/PostingBadges.tsx'
+import TrackerPanel from '../components/TrackerPanel.tsx'
 import { ErrorPanel, LoadingDetail } from '../components/StatusViews.tsx'
 import { formatDate, formatLocations } from '../lib/format.ts'
 import { REMOTE_LABELS } from '../lib/labels.ts'
@@ -24,6 +25,8 @@ export default function PostingPage() {
   const me = useJson<Me>(ME_URL)
   const matches = useJson<MatchScore[]>(me.data && posting ? matchesUrl([posting.id]) : null)
   const match = matches.data?.find((candidate) => candidate.postingId === posting?.id)
+  const tracked = useJson<TrackedApplication[]>(me.data ? APPLICATIONS_URL : null)
+  const application = tracked.data?.find((candidate) => candidate.posting.id === posting?.id)
 
   useDocumentTitle(posting ? `${posting.title} · ${posting.company.name} | Init` : DEFAULT_TITLE)
   useEffect(() => {
@@ -85,6 +88,10 @@ export default function PostingPage() {
             says. A simple explained estimate, not a verdict.
           </p>
         </section>
+      )}
+
+      {me.data && tracked.data && (
+        <TrackerPanel postingId={posting.id} application={application} onChange={tracked.retry} />
       )}
 
       <dl className="card mt-6 grid gap-4 p-4 sm:grid-cols-2">

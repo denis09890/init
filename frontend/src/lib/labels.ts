@@ -1,4 +1,4 @@
-import type { Domain, OpportunityType, RemoteType } from '../api/types.ts'
+import type { ApplicationStatus, Domain, OpportunityType, RemoteType } from '../api/types.ts'
 import type { Language } from './filters.ts'
 
 export const DOMAIN_LABELS: Record<Domain, string> = {
@@ -31,6 +31,14 @@ export const REMOTE_LABELS: Record<RemoteType, string> = {
   HYBRID: 'Hybrid',
   REMOTE: 'Remote',
   UNKNOWN: 'Not specified',
+}
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  SAVED: 'Saved',
+  APPLIED: 'Applied',
+  INTERVIEW: 'Interview',
+  OFFER: 'Offer',
+  REJECTED: 'Rejected',
 }
 
 export const LANGUAGE_LABELS: Record<Language, string> = {
