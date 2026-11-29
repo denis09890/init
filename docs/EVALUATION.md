@@ -108,8 +108,40 @@ $env:GROQ_API_KEY = "<your key>"
 .\mvnw.cmd -B test "-Dtest=LlmClassifierEvaluationTests"
 ```
 
-Its results will be added here once measured. The LLM reads the same 300-character excerpts as the
-rules in this test, so the comparison is fair, if pessimistic for both.
+The LLM reads the same 300-character excerpts as the rules in this test, so the comparison is fair, if
+pessimistic for both.
+
+### Results: rules vs LLM
+
+Measured on 2026-11-29 with `openai/gpt-oss-20b` on Groq's free plan (21 minutes, every posting
+answered, no fallback to the rules), against the rules after the keyword changes above:
+
+| Metric | Rules | LLM |
+|---|---|---|
+| Early career: precision (sample / estimated) | **100.0% / 100.0%** | 95.9% / 87.8% |
+| Early career: recall (sample / estimated) | 95.8% / 87.0% | **97.9% / 93.5%** |
+| Early career: F1 (sample / estimated) | **97.9% / 93.1%** | 96.9% / 90.6% |
+| Opportunity type, all postings | **98.4%** | 97.6% |
+| Domain, all postings | **96.8%** | 94.4% |
+| Domain, early-career postings | **95.8%** | 89.6% |
+
+What the errors show:
+
+- **The LLM reads meaning the rules miss.** It recognized "Technical Support Engineer with French" as a
+  role open to beginners, which the rules missed.
+- **It also reads too much into short text.** Its two false positives, a training specialist and a
+  maintenance technician at Continental, look junior in the excerpt, but the full postings ask for at
+  least 3 and 2 years of experience. With only the excerpt, a cautious reading would say "not sure"; the
+  model guesses. Like the rules, it missed the mobile developer whose "1+ years" is deep in the text.
+- **Domain:** it judged several Bosch working-student roles by their department (production, logistics,
+  finance) where the labels follow the work itself (data and reporting).
+
+**Decision: the LLM stays off in production for now.** On this set the rules are as good or better on
+every measure except recall, and they are free, instant and deterministic. Every disagreement above
+involves information the excerpt does not contain, which is exactly what the LLM would get in
+production (up to 2,500 characters). The next measurement should give both classifiers the full
+description; that text cannot be committed, so it would run on a fresh export kept outside the
+repository.
 
 ## Limitations
 

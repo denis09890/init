@@ -42,7 +42,9 @@ frontend.
 - [x] Skills extraction (fixed vocabulary, shown on the posting page)
 - [x] LLM-based classifier (Groq, strict structured output, caching by content hash, fallback to
       rules; [ADR 0007](adr/0007-llm-classifier.md)); off by default
-- [ ] Measure the LLM classifier against the same evaluation set (needs an API key)
+- [x] Measure the LLM classifier against the same evaluation set: higher recall, lower precision and
+      domain accuracy than the rules on excerpts, so it stays off ([EVALUATION.md](EVALUATION.md))
+- [ ] Measure both classifiers on full descriptions (local export, not committed)
 - [x] Production image: one container serving the API and the frontend, `prod` profile, built in CI
       ([DEPLOYMENT.md](DEPLOYMENT.md))
 - [x] Public read-only deployment: [init-yddc.onrender.com](https://init-yddc.onrender.com) (Render web
