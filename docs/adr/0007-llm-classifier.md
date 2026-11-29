@@ -43,3 +43,9 @@ structured outputs: the answer is forced to match a JSON schema.
   as the model supports strict JSON schemas.
 - The evaluation set was labelled by one person; an LLM that agrees with that reading scores higher.
   The numbers are a comparison on the same ground, not an absolute truth.
+
+## Follow-up (2026-11-29)
+
+Measured on the labelled sample ([EVALUATION.md](../EVALUATION.md#results-rules-vs-llm)): higher recall
+than the rules, lower precision and domain accuracy, with every disagreement involving text beyond the
+300-character excerpt. The classifier stays switched off until it is measured on full descriptions.
