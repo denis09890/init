@@ -12,6 +12,7 @@ builds the frontend, puts it inside the Spring Boot jar as static files and star
 | `DB_USERNAME`, `DB_PASSWORD` | Database credentials. |
 | `PORT` | Port to listen on; set by most platforms, 8080 otherwise. |
 | `LLM_ENABLED`, `GROQ_API_KEY` | Optional LLM classifier ([ADR 0007](adr/0007-llm-classifier.md)); off when unset. |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign-in ([ADR 0008](adr/0008-accounts-with-oauth2-login.md)); a provider without both values is switched off. Register the callback `https://<host>/login/oauth2/code/github` (and `/google`). |
 
 Secrets go into the platform's secret settings, never into the repository.
 

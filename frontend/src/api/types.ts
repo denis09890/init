@@ -66,6 +66,24 @@ export interface Posting {
   skills: string[]
 }
 
+export interface Profile {
+  fieldOfStudy: string | null
+  /** 1-6, or null when not said. */
+  studyYear: number | null
+  /** Names from `GET /api/skills`. */
+  skills: string[]
+  cities: string[]
+}
+
+/** The signed-in user (`GET /api/me`); the API answers 401 to visitors. */
+export interface Me {
+  /** `github` or `google`. */
+  provider: string
+  displayName: string | null
+  email: string | null
+  profile: Profile
+}
+
 export interface Page<T> {
   items: T[]
   page: number

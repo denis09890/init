@@ -33,6 +33,7 @@ Implemented so far:
 - Detection of new, updated and closed postings, with a full history of every ingestion run
 - Duplicate detection: a role a company publishes twice (or on two platforms) appears once
 - Skills extraction: the technologies, tools and languages a posting asks for
+- Accounts: sign in with GitHub or Google and keep a profile (field of study, year, skills, cities)
 - Optional LLM second pass (Groq, strict JSON schema) that refines the rules' classification,
   cached by content and measured on the same labelled set
 - Rule-based early-career classification in English and Romanian (opportunity type, domain, location),
@@ -81,6 +82,13 @@ flowchart LR
 ```
 
 More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Privacy
+
+Signing in is optional; browsing never needs an account. Init stores no passwords: you sign in with
+GitHub or Google, and Init keeps only your provider user id, display name, the email the provider shares
+and the profile you fill in. "Delete my account" on the profile page removes all of it
+([ADR 0008](docs/adr/0008-accounts-with-oauth2-login.md)).
 
 ## Data sources and legal stance
 

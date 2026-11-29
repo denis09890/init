@@ -36,6 +36,15 @@ init:
     initial-delay: PT1M
     # Sources fetched at the same time. Keep it below the database pool size (10 by default).
     max-parallel-sources: 4
+  auth:
+    # Sign-in providers (docs/adr/0008-accounts-with-oauth2-login.md). A provider without both values is
+    # switched off, so the public site works before any credentials exist.
+    github:
+      client-id: ${GITHUB_CLIENT_ID:}
+      client-secret: ${GITHUB_CLIENT_SECRET:}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
   llm:
     # LLM classifier (docs/adr/0007-llm-classifier.md). Off by default; needs GROQ_API_KEY.
     enabled: ${LLM_ENABLED:false}

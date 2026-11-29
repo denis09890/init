@@ -3,6 +3,8 @@ import Layout from './components/Layout.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
 import PostingPage from './pages/PostingPage.tsx'
 import PostingsPage from './pages/PostingsPage.tsx'
+import PrivacyPage from './pages/PrivacyPage.tsx'
+import ProfilePage from './pages/ProfilePage.tsx'
 
 export default function App() {
   return (
@@ -10,6 +12,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<PostingsPage />} />
         <Route path="postings/:id" element={<PostingPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

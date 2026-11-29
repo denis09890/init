@@ -52,7 +52,8 @@ frontend.
 
 ## Milestone 3 — Users
 
-- [ ] Accounts and profiles (field of study, year, skills, preferred cities)
+- [x] Accounts and profiles: sign-in with GitHub or Google, profile with field of study, year, skills
+      and preferred cities, account deletion ([ADR 0008](adr/0008-accounts-with-oauth2-login.md))
 - [ ] Match score with an explanation
 - [ ] Saved searches and email alerts (outbox pattern)
 - [ ] Application tracker (Saved → Applied → Interview → Offer)

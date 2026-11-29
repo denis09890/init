@@ -7,6 +7,11 @@ init:
   ingestion:
     # Tests trigger ingestion explicitly.
     scheduler-enabled: false
+  auth:
+    # Placeholder credentials so the sign-in configuration is active in tests; nothing calls GitHub.
+    github:
+      client-id: test-client-id
+      client-secret: test-client-secret
 
 logging:
   level:
