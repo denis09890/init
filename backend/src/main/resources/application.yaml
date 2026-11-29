@@ -45,6 +45,17 @@ init:
     google:
       client-id: ${GOOGLE_CLIENT_ID:}
       client-secret: ${GOOGLE_CLIENT_SECRET:}
+  alerts:
+    # Email alerts for saved searches (docs/adr/0010-email-alerts-through-an-outbox.md). Off by default;
+    # needs a Brevo API key and a sender address verified in Brevo.
+    enabled: ${ALERTS_ENABLED:false}
+    brevo-api-key: ${BREVO_API_KEY:}
+    sender-email: ${ALERTS_SENDER_EMAIL:}
+    sender-name: Init
+    # where the links in the emails point
+    public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+    digest-interval: PT24H
+    send-interval: PT5M
   llm:
     # LLM classifier (docs/adr/0007-llm-classifier.md). Off by default; needs GROQ_API_KEY.
     enabled: ${LLM_ENABLED:false}

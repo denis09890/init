@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -94,6 +95,29 @@ public class PostingSearchRepository {
 			.list();
 	}
 
+	/** How many postings matching the request Init first saw after {@code since}. */
+	public long countNewSince(PostingSearchRequest request, Instant since) {
+		Query query = Query.of(request);
+		return jdbc.sql(COUNT + "where " + query.where() + " and p.first_seen_at > :since")
+			.params(query.params())
+			.param("since", timestamp(since))
+			.query(Long.class)
+			.single();
+	}
+
+	/** Postings matching the request that Init first saw after {@code since}, newest first. */
+	public List<PostingResponse> findNewSince(PostingSearchRequest request, Instant since, int limit) {
+		Query query = Query.of(request);
+		return jdbc
+			.sql(SELECT + "where " + query.where() + " and p.first_seen_at > :since"
+					+ " order by p.first_seen_at desc, p.id desc limit :limit")
+			.params(query.params())
+			.param("since", timestamp(since))
+			.param("limit", limit)
+			.query(PostingSearchRepository::map)
+			.list();
+	}
+
 	private record Query(String where, String orderBy, Map<String, Object> params) {
 
 		static Query of(PostingSearchRequest request) {
@@ -179,6 +203,11 @@ public class PostingSearchRepository {
 				rs.getString("language"),
 				rs.getObject("paid", Boolean.class),
 				List.of((String[]) rs.getArray("skills").getArray()));
+	}
+
+	/** The PostgreSQL driver binds {@link OffsetDateTime}, not {@link Instant}. */
+	private static OffsetDateTime timestamp(Instant instant) {
+		return OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
 	}
 
 	private static Instant instant(ResultSet rs, String column) throws SQLException {

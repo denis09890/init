@@ -6,10 +6,12 @@ import java.util.Optional;
 import java.util.Set;
 
 import dev.init.classification.SkillExtractor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Accounts behind signed-in sessions, and their profiles. */
 @Service
@@ -39,6 +41,19 @@ public class AccountService {
 		return Optional.of(users.findByProviderAndProviderUserId(provider.get(), providerUserId)
 			.orElseGet(() -> users.save(new UserAccount(provider.get(), providerUserId,
 					displayName(authentication.getPrincipal()), text(authentication.getPrincipal(), "email")))));
+	}
+
+	/**
+	 * The signed-in user's account, for endpoints under {@code /api/me}.
+	 *
+	 * @throws ResponseStatusException 401 without a usable session
+	 */
+	@Transactional
+	public UserAccount signedIn(OAuth2AuthenticationToken authentication) {
+		if (authentication == null) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+		}
+		return current(authentication).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
 	}
 
 	/**
