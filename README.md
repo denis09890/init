@@ -168,6 +168,19 @@ installed directly on your machine already listens on port 5432, so the backend 
 the container. Set `DB_PORT=5433` in `.env`, then recreate the container with
 `docker compose down -v` and `docker compose up -d`.
 
+### As one container
+
+The production build is a single Docker image that serves the API and the frontend together; it is
+what a hosting platform runs. With the database above running:
+
+```powershell
+docker build -t init .
+docker run --rm -p 8080:8080 --env-file .env -e DB_HOST=host.docker.internal init
+```
+
+Then open http://localhost:8080. Details and the variables a host needs are in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Running tests
 
 ```powershell
@@ -212,4 +225,5 @@ Full breakdown in [docs/ROADMAP.md](docs/ROADMAP.md).
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Classifier evaluation](docs/EVALUATION.md)
+- [Deployment](docs/DEPLOYMENT.md)
 - [Architecture decision records](docs/adr/)
