@@ -35,7 +35,10 @@ export default function Layout() {
       <footer className="border-t border-slate-200 dark:border-slate-800">
         <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
           Postings are collected from companies' public career pages and job-board APIs. Init shows a short
-          preview and always links to the original posting.
+          preview and always links to the original posting.{' '}
+          <Link to="/privacy" className="underline hover:text-indigo-600 dark:hover:text-indigo-400">
+            Privacy
+          </Link>
         </p>
       </footer>
     </div>
