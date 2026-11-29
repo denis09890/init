@@ -43,6 +43,7 @@ All code lives under `dev.init`, packaged by feature.
 | `posting` | Posting domain model, persistence, search queries and the public REST API. |
 | `common` | Cross-cutting configuration, error handling (`ProblemDetail`), utilities. |
 | `account` | Sign-in with GitHub or Google (OAuth2), the `users` table and profiles, CSRF and session rules (`SecurityConfiguration`). |
+| `match` | The explained match score between a profile and a posting, and recommendations for the signed-in user. Depends on `account` and on `posting`'s read side; neither depends on it. |
 
 Dependency rules:
 
@@ -235,7 +236,15 @@ the classifier's keywords (whole words, case and diacritics ignored). Ambiguous 
 phrases that cannot mean something else: "spring boot" rather than "spring", "golang" rather than "go",
 "advanced Excel" rather than "excel". It runs at ingestion on the title and the full description, so the
 API can show skills although it never stores the description; postings stored earlier get their skills
-on the next run without being counted as updated. The skills feed the planned match score.
+on the next run without being counted as updated. The skills feed the match score.
+
+### Match score
+
+`MatchScorer` gives a signed-in user a score out of 100 for a posting, with the reasons
+([ADR 0009](adr/0009-explainable-match-score.md)): skills 50 (the share of the posting's skills the
+profile has), place 25 (remote or in a preferred city), stage 15 (internships for students, junior and
+graduate roles from year 3), field 10 (the domain the field of study usually leads to). What the profile
+leaves empty counts half. It is a pure function computed on request; nothing is stored.
 
 ## Data model
 
@@ -313,6 +322,8 @@ Indexes support the feed filters: `(is_early_career, location_eligible, status, 
 | `GET /api/postings` | Filters, pagination, full-text `q`. Open early-career postings in Romania by default. |
 | `GET /api/postings/{id}` | One posting (open or closed) with a link to the original. |
 | `GET /api/companies` | Active companies with their open and early-career posting counts. |
+| `GET /api/me/matches?ids=1,2` | Signed in only: the match score of each given posting (at most 100 ids). |
+| `GET /api/me/recommendations?size=20` | Signed in only: the best-fitting open early-career postings with their scores (size 1-50). |
 | `POST /api/admin/ingestion/run` | Manual ingestion trigger, `dev` profile only; returns when every source is done. |
 | `GET /api/admin/evaluation/sample` | Sample of stored postings for labelling, `dev` profile only ([EVALUATION.md](EVALUATION.md)). |
 | `POST /api/admin/llm/run?limit=10` | One LLM classification pass, `dev` profile only; does nothing unless the LLM is enabled. |

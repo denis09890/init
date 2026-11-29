@@ -13,6 +13,13 @@ export const PROVIDERS_URL = '/api/auth/providers'
 
 export const LOGOUT_URL = '/api/logout'
 
+export const RECOMMENDATIONS_URL = '/api/me/recommendations'
+
+/** Scores for the given postings, for the signed-in user. */
+export function matchesUrl(ids: number[]): string {
+  return `/api/me/matches?ids=${ids.join(',')}`
+}
+
 /** Starts signing in with `github` or `google`; the server redirects to the provider. */
 export function signInUrl(provider: string): string {
   return `/oauth2/authorization/${encodeURIComponent(provider)}`
