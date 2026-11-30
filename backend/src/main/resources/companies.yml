@@ -130,3 +130,80 @@ init:
         sources:
           - type: ASHBY
             identifier: n8n
+
+      # Verified 2026-11-30 with scripts/check-ats-sources.ps1 (round 2) and the live APIs: the board name
+      # is the company's own and the board had postings located in Romania that day. Notes per company.
+
+      # Greenhouse board "eMAG", 16 of 36 postings in Romania (engineering teams in Bucharest).
+      - name: eMAG
+        slug: emag
+        website: https://www.emag.ro
+        sources:
+          - type: GREENHOUSE
+            identifier: emag
+
+      # Greenhouse board "Planable" (Romanian start-up); only a talent pool posting today.
+      - name: Planable
+        slug: planable
+        website: https://planable.io
+        sources:
+          - type: GREENHOUSE
+            identifier: planable
+
+      # SmartRecruiters company "Playtech": dealer roles in Bucharest.
+      - name: Playtech
+        slug: playtech
+        website: https://www.playtech.com
+        sources:
+          - type: SMARTRECRUITERS
+            identifier: playtech
+
+      # SmartRecruiters company "Evolution": game presenter, shuffler and recruiting roles at the Bucharest
+      # live-casino studio. careers.evolution.com does not link to SmartRecruiters; the company name and the
+      # studio roles identify the board.
+      - name: Evolution
+        slug: evolution
+        website: https://www.evolution.com
+        sources:
+          - type: SMARTRECRUITERS
+            identifier: Evolution
+
+      # SmartRecruiters company "Ubisoft" (identifier Ubisoft2): Ubisoft Bucharest and Craiova studios.
+      - name: Ubisoft
+        slug: ubisoft
+        website: https://www.ubisoft.com
+        sources:
+          - type: SMARTRECRUITERS
+            identifier: Ubisoft2
+
+      - name: NielsenIQ
+        slug: nielseniq
+        website: https://nielseniq.com
+        sources:
+          - type: SMARTRECRUITERS
+            identifier: NielsenIQ
+
+      # SmartRecruiters company "Sutherland": hybrid roles in Bucharest.
+      - name: Sutherland
+        slug: sutherland
+        website: https://www.sutherlandglobal.com
+        sources:
+          - type: SMARTRECRUITERS
+            identifier: Sutherland
+
+      # Greenhouse board "Bitpanda", 8 of 38 postings mention Romania.
+      - name: Bitpanda
+        slug: bitpanda
+        website: https://www.bitpanda.com
+        sources:
+          - type: GREENHOUSE
+            identifier: bitpanda
+
+      # Greenhouse board "N-iX", 9 of 102 postings located in Romania. careers.n-ix.com shows the same
+      # jobs on its own pages and has a Romania location page.
+      - name: N-iX
+        slug: n-ix
+        website: https://www.n-ix.com
+        sources:
+          - type: GREENHOUSE
+            identifier: nix
