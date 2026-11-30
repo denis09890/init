@@ -41,7 +41,8 @@ class SecurityConfiguration {
 		if (!registrations.isEmpty()) {
 			http.oauth2Login(login -> login
 				.clientRegistrationRepository(new InMemoryClientRegistrationRepository(registrations))
-				.defaultSuccessUrl("/profile", true));
+				// the page remembers where the user started signing in (sessionStorage) and goes back there
+				.defaultSuccessUrl("/", true));
 		}
 		return http.build();
 	}

@@ -86,7 +86,8 @@ class MatchApiTests {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[0].posting.title").value("Java Intern"))
 			.andExpect(jsonPath("$[0].match.score").value(100))
-			.andExpect(jsonPath("$[0].match.reasons[0]").value("You have Java and SQL"))
+			.andExpect(jsonPath("$[0].match.reasons[0].code").value("SKILLS_HAVE"))
+			.andExpect(jsonPath("$[0].match.reasons[0].values[1]").value("SQL"))
 			.andExpect(jsonPath("$[1].posting.title").value("Junior Accountant"));
 	}
 

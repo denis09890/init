@@ -1,36 +1,34 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, sendJson } from '../api/client.ts'
-import { ME_URL, savedSearchUrl, savedSearchViewedUrl, SEARCHES_URL } from '../api/endpoints.ts'
-import type { Me, SavedSearch } from '../api/types.ts'
+import { savedSearchUrl, savedSearchViewedUrl, SEARCHES_URL } from '../api/endpoints.ts'
+import type { SavedSearch } from '../api/types.ts'
 import { useJson } from '../api/useJson.ts'
 import SignInPrompt from '../components/SignInPrompt.tsx'
 import { ErrorPanel, LoadingList } from '../components/StatusViews.tsx'
+import { useI18n } from '../i18n/context.ts'
 import { useDocumentTitle } from '../lib/useDocumentTitle.ts'
+import { useSession } from '../session/context.ts'
 
 /** The signed-in user's saved searches, with their new postings and email alerts. */
 export default function SavedSearchesPage() {
-  useDocumentTitle('Saved searches | Init')
-  const me = useJson<Me>(ME_URL)
-  const searches = useJson<SavedSearch[]>(me.data ? SEARCHES_URL : null)
+  const { t, tp, rich } = useI18n()
+  const { me, status, error: sessionError, refresh } = useSession()
+  useDocumentTitle(`${t('searches.title')} | Init`)
+  const searches = useJson<SavedSearch[]>(me ? SEARCHES_URL : null)
   const [error, setError] = useState<string | null>(null)
 
-  if (me.error instanceof ApiError && me.error.status === 401) {
-    return (
-      <SignInPrompt
-        title="Saved searches"
-        text="Sign in to save your filters, see what is new since your last visit and get an email when new postings appear."
-      />
-    )
+  if (status === 'signedOut') {
+    return <SignInPrompt title={t('searches.title')} text={t('searches.signIn')} />
   }
-  if (me.error) {
-    return <ErrorPanel error={me.error} onRetry={me.retry} />
+  if (status === 'error') {
+    return <ErrorPanel error={sessionError ?? new Error()} onRetry={refresh} />
   }
   if (searches.error) {
     return <ErrorPanel error={searches.error} onRetry={searches.retry} />
   }
 
-  const canEmail = me.data?.email != null
+  const canEmail = me?.email != null
 
   async function toggleAlerts(search: SavedSearch) {
     setError(null)
@@ -42,12 +40,12 @@ export default function SavedSearchesPage() {
       })
       searches.retry()
     } catch (failure) {
-      setError(failure instanceof ApiError && failure.detail ? failure.detail : 'The change could not be saved.')
+      setError(failure instanceof ApiError && failure.detail ? failure.detail : t('tracker.error'))
     }
   }
 
   async function remove(search: SavedSearch) {
-    if (!window.confirm(`Delete the saved search "${search.name}"?`)) {
+    if (!window.confirm(t('searches.confirmDelete', { name: search.name }))) {
       return
     }
     setError(null)
@@ -55,7 +53,7 @@ export default function SavedSearchesPage() {
       await sendJson('DELETE', savedSearchUrl(search.id))
       searches.retry()
     } catch {
-      setError('The search could not be deleted.')
+      setError(t('searches.deleteError'))
     }
   }
 
@@ -66,17 +64,9 @@ export default function SavedSearchesPage() {
 
   return (
     <section className="mx-auto max-w-3xl" aria-busy={searches.loading}>
-      <h1 className="text-2xl font-bold tracking-tight">Saved searches</h1>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Save a search from the postings page with &ldquo;Save this search&rdquo;. New postings are counted since you
-        last opened the search; with email alerts on you get at most one email a day.
-      </p>
-      {!canEmail && me.data && (
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-          Your account shares no email address, so email alerts are not available. Sign in with Google, or make your
-          GitHub email public and sign in again.
-        </p>
-      )}
+      <h1 className="text-2xl font-bold tracking-tight">{t('searches.title')}</h1>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t('searches.intro')}</p>
+      {!canEmail && me && <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{t('searches.noEmail')}</p>}
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">
           {error}
@@ -88,11 +78,13 @@ export default function SavedSearchesPage() {
           <LoadingList />
         ) : searches.data.length === 0 ? (
           <div className="card p-8 text-center text-sm text-slate-600 dark:text-slate-300">
-            No saved searches yet.{' '}
-            <Link to="/" className="text-indigo-600 hover:underline dark:text-indigo-400">
-              Choose some filters
-            </Link>{' '}
-            and save them.
+            {rich('searches.empty', {
+              link: (
+                <Link to="/" className="text-indigo-600 hover:underline dark:text-indigo-400">
+                  {t('searches.emptyLink')}
+                </Link>
+              ),
+            })}
           </div>
         ) : (
           <ul className="space-y-3">
@@ -108,7 +100,7 @@ export default function SavedSearchesPage() {
                   </Link>
                   {search.newPostings > 0 && (
                     <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                      {search.newPostings} new
+                      {tp('common.newPostings', search.newPostings)}
                     </span>
                   )}
                 </div>
@@ -120,14 +112,14 @@ export default function SavedSearchesPage() {
                       disabled={!canEmail && !search.emailAlerts}
                       onChange={() => void toggleAlerts(search)}
                     />
-                    Email alerts
+                    {t('searches.alerts')}
                   </label>
                   <button
                     type="button"
                     className="text-slate-500 hover:text-red-700 hover:underline dark:text-slate-400"
                     onClick={() => void remove(search)}
                   >
-                    Delete
+                    {t('searches.delete')}
                   </button>
                 </div>
               </li>

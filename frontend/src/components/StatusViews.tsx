@@ -1,4 +1,6 @@
 import { ApiError } from '../api/client.ts'
+import { useI18n } from '../i18n/context.ts'
+import type { MessageKey } from '../i18n/messages.ts'
 
 /** Placeholder cards shown while the first page of postings loads. */
 export function LoadingList() {
@@ -32,12 +34,16 @@ interface ErrorPanelProps {
 }
 
 export function ErrorPanel({ error, onRetry }: ErrorPanelProps) {
+  const { t } = useI18n()
+  const explanation = explain(error)
   return (
     <div role="alert" className="card space-y-3 border-red-200 p-6 dark:border-red-900">
-      <h2 className="text-lg font-semibold text-red-700 dark:text-red-400">Something went wrong</h2>
-      <p className="text-sm text-slate-600 dark:text-slate-300">{explain(error)}</p>
+      <h2 className="text-lg font-semibold text-red-700 dark:text-red-400">{t('error.title')}</h2>
+      <p className="text-sm text-slate-600 dark:text-slate-300">
+        {typeof explanation === 'string' ? explanation : t(explanation.key)}
+      </p>
       <button type="button" className="btn-secondary" onClick={onRetry}>
-        Try again
+        {t('error.retry')}
       </button>
     </div>
   )
@@ -50,34 +56,30 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ filtered, onClear }: EmptyStateProps) {
+  const { t } = useI18n()
   return (
     <div className="card space-y-3 p-8 text-center">
-      <h2 className="text-lg font-semibold">
-        {filtered ? 'No postings match these filters' : 'No postings yet'}
-      </h2>
-      <p className="text-sm text-slate-600 dark:text-slate-300">
-        {filtered
-          ? 'Try removing a filter or searching for something broader.'
-          : 'The first ingestion may still be running. Check back in a minute.'}
-      </p>
+      <h2 className="text-lg font-semibold">{t(filtered ? 'empty.filteredTitle' : 'empty.title')}</h2>
+      <p className="text-sm text-slate-600 dark:text-slate-300">{t(filtered ? 'empty.filteredText' : 'empty.text')}</p>
       {filtered && (
         <button type="button" className="btn-primary" onClick={onClear}>
-          Clear all filters
+          {t('filters.clear')}
         </button>
       )}
     </div>
   )
 }
 
-function explain(error: Error): string {
+/** The server's own explanation of a 400 (in English), or one of ours. */
+function explain(error: Error): string | { key: MessageKey } {
   if (error instanceof ApiError) {
     if (error.status === 0) {
-      return 'The server could not be reached. Is the backend running?'
+      return { key: 'error.unreachable' }
     }
     if (error.status === 400) {
-      return error.detail ?? 'The request was not valid.'
+      return error.detail ?? { key: 'error.invalid' }
     }
-    return 'The server had a problem. Please try again in a moment.'
+    return { key: 'error.server' }
   }
-  return 'An unexpected error occurred.'
+  return { key: 'error.unexpected' }
 }

@@ -55,6 +55,10 @@ public class UserAccount {
 	@Column(nullable = false)
 	private List<String> cities = new ArrayList<>();
 
+	/** {@code en} or {@code ro}; see {@link #LANGUAGES}. */
+	@Column(nullable = false, length = 2)
+	private String language = "en";
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -80,6 +84,16 @@ public class UserAccount {
 		this.studyYear = studyYear;
 		this.skills = new ArrayList<>(Objects.requireNonNull(skills, "skills"));
 		this.cities = new ArrayList<>(Objects.requireNonNull(cities, "cities"));
+	}
+
+	/** The languages Init is written in. */
+	public static final List<String> LANGUAGES = List.of("en", "ro");
+
+	public void changeLanguage(String language) {
+		if (!LANGUAGES.contains(language)) {
+			throw new IllegalArgumentException("Unknown language: " + language);
+		}
+		this.language = language;
 	}
 
 	@PreUpdate
@@ -121,6 +135,10 @@ public class UserAccount {
 
 	public List<String> getCities() {
 		return List.copyOf(cities);
+	}
+
+	public String getLanguage() {
+		return language;
 	}
 
 	public Instant getCreatedAt() {

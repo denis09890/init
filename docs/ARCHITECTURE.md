@@ -245,8 +245,18 @@ on the next run without being counted as updated. The skills feed the match scor
 `MatchScorer` gives a signed-in user a score out of 100 for a posting, with the reasons
 ([ADR 0009](adr/0009-explainable-match-score.md)): skills 50 (the share of the posting's skills the
 profile has), place 25 (remote or in a preferred city), stage 15 (internships for students, junior and
-graduate roles from year 3), field 10 (the domain the field of study usually leads to). What the profile
-leaves empty counts half. It is a pure function computed on request; nothing is stored.
+graduate roles from year 3), field 10 (the domain the field of study usually leads to). Only the parts the
+profile can be compared on count, and the score is the share of their points; an empty profile gets no
+score. It is a pure function computed on request; nothing is stored. Its reasons are
+codes with values (`SKILLS_HAVE ["Java", "SQL"]`) that the frontend writes as sentences in the page's
+language.
+
+### Languages and themes
+
+The frontend is written in English and Romanian ([ADR 0011](adr/0011-two-languages-and-themes.md)):
+two typed dictionaries and a few functions over `Intl` (plurals, lists, dates), no i18n library. The
+language comes from the browser until the visitor picks one; the theme (light, dark, system) is a class
+on `<html>`. Both are kept in `localStorage`, and the account keeps the language for alert emails.
 
 ### Application tracker, saved searches and alerts
 
@@ -341,6 +351,7 @@ Indexes support the feed filters: `(is_early_career, location_eligible, status, 
 | `GET /api/postings` | Filters, pagination, full-text `q`. Open early-career postings in Romania by default. |
 | `GET /api/postings/{id}` | One posting (open or closed) with a link to the original. |
 | `GET /api/companies` | Active companies with their open and early-career posting counts. |
+| `PUT /api/me/language` | Signed in only: `{"language": "ro"}`, the language of the user's alert emails ([ADR 0011](adr/0011-two-languages-and-themes.md)). |
 | `GET /api/me/matches?ids=1,2` | Signed in only: the match score of each given posting (at most 100 ids). |
 | `GET /api/me/recommendations?size=20` | Signed in only: the best-fitting open early-career postings with their scores (size 1-50). |
 | `GET /api/me/applications` | Signed in only: the tracked postings with status and note, most recently changed first. |

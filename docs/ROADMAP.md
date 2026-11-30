@@ -33,7 +33,8 @@ frontend.
 ## Milestone 2 — Intelligence
 
 - [x] More companies: the catalog grew from 3 to 15 verified companies, with a lookup script
-      (`scripts/check-ats-sources.ps1`)
+      (`scripts/check-ats-sources.ps1`); a second round of about 200 candidates
+      (`scripts/ats-candidates-round2.txt`) added 9 more, 24 in all
 - [x] Ashby and Personio connectors; Workable and Recruitee on hold
       ([ADR 0006](adr/0006-ashby-and-personio-connectors.md))
 - [x] Manually labeled evaluation set and accuracy report for the rule-based classifier, then a
@@ -60,6 +61,8 @@ frontend.
       API; [ADR 0010](adr/0010-email-alerts-through-an-outbox.md))
 - [x] Application tracker (Saved → Applied → Interview → Offer, or Rejected) with private notes
 - [x] "Hiring now" section (companies with the most early-career postings in the last 14 days)
+- [x] Account menu with theme and language; the whole site in English and Romanian; sign-in asked only
+      when saving ([ADR 0011](adr/0011-two-languages-and-themes.md))
 - [ ] ~~Deadline calendar~~: dropped, the job-board APIs Init reads almost never publish a deadline
 
 ## Milestone 4 — Growth

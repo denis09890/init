@@ -107,6 +107,18 @@ class AlertDigestTests {
 	}
 
 	@Test
+	void writesTheEmailInTheUsersLanguage() {
+		student.changeLanguage("ro");
+		searches.save(new SavedSearch(student.getId(), "Java", "q=java", true, OLD.plusSeconds(60)));
+		postings.save(internship(source, "new", "Java Intern", OLD, OLD.plusSeconds(3600)));
+
+		digest.run(false);
+
+		assertThat(outbox.findByUserId(student.getId()).getFirst().getSubject())
+			.isEqualTo("1 anunț nou pentru căutările tale salvate pe Init");
+	}
+
+	@Test
 	void skipsUsersWithoutAnEmailAddress() {
 		UserAccount hidden = users.save(new UserAccount(AuthProvider.GITHUB, "7", "Bob", null));
 		searches.save(new SavedSearch(hidden.getId(), "Java", "q=java", true, OLD.plusSeconds(60)));

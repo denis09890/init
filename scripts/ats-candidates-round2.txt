@@ -1,0 +1,224 @@
+# Second round of companies to look up with scripts/check-ats-sources.ps1 (2026-11-30):
+#
+#   .\scripts\check-ats-sources.ps1 -CandidatesFile .\scripts\ats-candidates-round2.txt `
+#       -OutFile .\backend\target\ats-check-round2.csv
+#
+# Same rules as ats-candidates.txt: a name here is NOT an endorsement and NOT a verified identifier.
+# The tokens after "=" are only extra guesses to try; every hit is checked by a person (board name,
+# sample titles, a link on the company's own careers page) before it goes into companies.yml.
+# ASCII only. Lines starting with # are comments.
+
+# --- Romanian product companies and start-ups ---
+eMAG
+Superbet
+Planable
+Veridion
+MultiversX = multiversx, elrond
+FlowX.AI = flowxai, flowx
+Bunnyshell
+TypingDNA
+SmartBill
+Frisbo
+Tazz
+Pago
+Kinderpedia
+Footprints AI = footprintsai
+Hyperhuman
+Questo
+Flip = flip, flipro
+Bookster
+Dexter
+Arobs
+Wirtek
+Softbinator
+Mobiversal
+Thinslices
+Qualitance
+Ascendia
+Yonder
+Softelligence
+Clarisoft
+Code of Talent = codeoftalent
+Sameday
+Fan Courier = fancourier
+Dr. Max = drmax
+Banca Transilvania = bancatransilvania
+BCR
+BRD
+
+# --- Gaming and betting with studios or hubs in Romania ---
+Playtech
+Kaizen Gaming = kaizengaming, betano
+Sportradar
+Pariplay
+Greentube
+Novomatic
+NetBet
+Fortuna Entertainment = fortuna, fortunagroup
+Evolution
+Amber Studio = amberstudio
+Ubisoft = ubisoft2
+King
+Bethesda
+
+# --- Software, data and cloud companies with engineering in Romania ---
+Adswizz
+ServiceNow
+Splunk
+Oracle
+Adobe
+Synopsys
+Cadence
+Keysight
+Ansys
+Analog Devices = analogdevices
+Microchip
+onsemi
+Renesas
+Qualcomm
+NXP Semiconductors = nxp
+Arm
+Ericsson
+Nokia
+Cisco
+Intel
+AMD
+Haufe
+Systematic
+Mendix
+Wolters Kluwer = wolterskluwer
+Thomson Reuters = thomsonreuters
+Morningstar
+S&P Global = spglobal
+MSCI
+Moodys = moodys
+Fitch Ratings = fitchratings, fitch
+NielsenIQ = nielseniq
+Kantar
+Booking
+Uber
+Fiverr
+Bitpanda
+Kraken = kraken, krakendigital
+Binance
+Ledger
+Consensys
+Chainlink = chainlinklabs
+Proton
+Sentry
+PostHog
+Supabase
+Vercel
+Netlify
+Linear
+Docker
+Zapier
+Hotjar
+Toggl
+Doist
+Buffer
+DuckDuckGo
+Oyster = oysterhr
+Factorial = factorialhr
+Pleo
+Spendesk
+Qonto
+Algolia
+Dataiku
+Contentsquare
+Back Market = backmarket
+OVHcloud = ovhcloud
+Mirakl
+Bending Spoons = bendingspoons
+Preply
+MacPaw
+
+# --- IT services, consulting and outsourcing ---
+Atos
+Eviden
+NTT DATA = nttdata
+Stefanini
+Wipro
+Infosys
+TCS
+HCLTech = hcltech, hcl
+Tech Mahindra = techmahindra
+Computacenter
+Fujitsu
+DXC Technology = dxc, dxctechnology
+Kyndryl
+Unisys
+Endava Romania = endavaromania
+Softserve
+Ciklum
+Itransition
+Intellias
+N-iX = nix
+DataArt
+Sigma Software = sigmasoftware
+Levi9
+Exadel
+Netcompany
+Valtech
+Publicis Sapient = publicissapient
+Endeavour
+EY
+PwC
+KPMG
+BDO
+Forvis Mazars = forvismazars, mazars
+Grant Thornton = grantthornton
+
+# --- Shared-service centres, BPO and staffing ---
+Sutherland
+TaskUs
+TTEC
+Teleperformance Romania = teleperformanceromania
+Hays
+Randstad
+Adecco
+ManpowerGroup = manpowergroup, manpower
+Experis
+Societe Generale = societegenerale
+BNP Paribas = bnpparibas
+Deutsche Bank = deutschebank
+Metlife
+NN Group = nn, nngroup
+Groupama
+
+# --- Automotive, industry and electronics ---
+AVL
+Porsche Engineering = porscheengineering
+Mercedes-Benz = mercedesbenz
+Renault
+Dacia
+Stellantis
+Ford
+Lear
+Yazaki
+Leoni
+Sumitomo Electric = sumitomoelectric
+Nidec
+Forvia = forvia, faurecia
+Plastic Omnium = plasticomnium
+TE Connectivity = teconnectivity
+Flex
+Celestica
+Jabil
+Benchmark Electronics = benchmarkelectronics
+Sensata
+Bosch Rexroth = boschrexroth
+Siemens Energy = siemensenergy
+Siemens Healthineers = siemenshealthineers
+Alstom
+Thales
+Airbus
+GE Vernova = gevernova
+Holcim
+Saint-Gobain = saintgobain
+Knauf
+Ursus
+Bayer
+Procter and Gamble = pg, procterandgamble
+Ikea
+Electrolux Romania = electroluxromania

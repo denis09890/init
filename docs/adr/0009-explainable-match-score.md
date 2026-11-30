@@ -19,12 +19,15 @@ they cannot check would not help them, a short reason would ("you have Java and 
   |---|---|---|
   | Skills | 50 | every skill the posting mentions is in the profile (the share of them otherwise) |
   | Place | 25 | the posting is remote, or in one of the preferred cities |
-  | Stage | 15 | an internship or working-student role for a student; a junior or graduate role for a student from year 3 on, or without a year |
+  | Stage | 15 | an internship or working-student role for a student; a junior or graduate role for a student from year 3 on |
   | Field | 10 | the posting's domain is one the field of study usually leads to |
 
-- **What the profile does not say counts half**: no cities, no year, no recognized field. A posting that
-  names no skills gets half of the skill points. An empty profile therefore gives about 50 everywhere,
-  and filling it in moves the score both ways instead of only up.
+- **Only what can be judged counts.** A part the profile says nothing about (no skills, no cities, no
+  year, no recognised field) is left out, and so is the skills part of a posting that names no skills.
+  The score is the share of the points of the parts that remain: with only skills filled in, "80%" means
+  "you have 80% of the skills asked for". An empty profile gets **no score at all** and the page asks for
+  a profile instead of showing a number. (The first version gave unknown parts half their points, which
+  showed about 50% to users who had said nothing; it was changed on 2026-11-30.)
 - **Skills use the extractor's vocabulary** on both sides (the profile form only offers those names), so
   matching is exact. Cities are compared by their distinctive words, ignoring case and diacritics
   (`Cluj-Napoca` matches `Cluj, Jucu`; `Bucharest` matches `București`). The field of study is free
@@ -35,6 +38,9 @@ they cannot check would not help them, a short reason would ("you have Java and 
   not depend on accounts, and the public API answers exactly as before.
 - **Computed on request, not stored.** It is a few comparisons per posting and changes whenever the
   profile or the posting changes, so a cache would only add invalidation.
+
+- **Reasons are codes with values** (`SKILLS_HAVE ["Java", "SQL"]`), so the page can write them in
+  English or Romanian ([ADR 0011](0011-two-languages-and-themes.md)).
 
 ## Consequences
 

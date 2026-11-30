@@ -16,15 +16,16 @@ describe('savedSearchQuery', () => {
 })
 
 describe('suggestSearchName', () => {
-  it('names the search after its filters', () => {
-    assert.equal(
-      suggestSearchName({ ...EMPTY_FILTERS, q: 'java', city: 'Cluj', types: ['INTERNSHIP'], remote: 'HYBRID' }),
-      'java · Cluj · Internship · Hybrid',
-    )
+  it('names the search after its filters, in the page language', () => {
+    const filters = { ...EMPTY_FILTERS, q: 'java', city: 'Cluj', types: ['INTERNSHIP' as const], remote: 'HYBRID' as const }
+
+    assert.equal(suggestSearchName(filters, 'en'), 'java · Cluj · Internship · Hybrid')
+    assert.equal(suggestSearchName(filters, 'ro'), 'java · Cluj · Internship · Hibrid')
   })
 
   it('falls back to a generic name and stays within 100 characters', () => {
-    assert.equal(suggestSearchName(EMPTY_FILTERS), 'All postings')
-    assert.equal(suggestSearchName({ ...EMPTY_FILTERS, q: 'x'.repeat(150) }).length, 100)
+    assert.equal(suggestSearchName(EMPTY_FILTERS, 'en'), 'All postings')
+    assert.equal(suggestSearchName(EMPTY_FILTERS, 'ro'), 'Toate anunțurile')
+    assert.equal(suggestSearchName({ ...EMPTY_FILTERS, q: 'x'.repeat(150) }, 'en').length, 100)
   })
 })

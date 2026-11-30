@@ -9,6 +9,15 @@
       content="Internships, working-student roles, graduate programs and junior jobs in Romania, collected from company career pages."
     />
     <title>Init: early-career opportunities in Romania</title>
+    <script>
+      // Applies the saved theme before the page is drawn, so a dark page does not flash white.
+      try {
+        var theme = localStorage.getItem('init.theme')
+        if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

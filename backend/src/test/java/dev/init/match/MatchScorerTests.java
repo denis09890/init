@@ -6,6 +6,7 @@ import java.util.List;
 import dev.init.classification.Domain;
 import dev.init.classification.OpportunityType;
 import dev.init.classification.Seniority;
+import dev.init.match.MatchReason.Code;
 import dev.init.posting.PostingResponse;
 import dev.init.posting.PostingStatus;
 import dev.init.source.RemoteType;
@@ -28,8 +29,9 @@ class MatchScorerTests {
 		assertThat(match.score()).isEqualTo(100);
 		assertThat(match.matchedSkills()).containsExactly("Java", "SQL");
 		assertThat(match.missingSkills()).isEmpty();
-		assertThat(match.reasons()).containsExactly("You have Java and SQL", "In Cluj-Napoca, one of your cities",
-				"Made for students like you (year 3)", "Fits your field (Computer Science)");
+		assertThat(match.reasons()).containsExactly(new MatchReason(Code.SKILLS_HAVE, List.of("Java", "SQL")),
+				MatchReason.of(Code.IN_YOUR_CITY, "Cluj-Napoca"), MatchReason.of(Code.FOR_STUDENTS, "3"),
+				MatchReason.of(Code.FITS_FIELD, "Computer Science"));
 	}
 
 	@Test
@@ -39,18 +41,20 @@ class MatchScorerTests {
 
 		assertThat(match.score()).as("1 of 4 skills: 13 + 25 + 15 + 10").isEqualTo(63);
 		assertThat(match.missingSkills()).containsExactly("Docker", "Kubernetes", "AWS");
-		assertThat(match.reasons()).contains("You have Java", "Missing Docker, Kubernetes and AWS");
+		assertThat(match.reasons()).contains(MatchReason.of(Code.SKILLS_HAVE, "Java"),
+				new MatchReason(Code.SKILLS_MISSING, List.of("Docker", "Kubernetes", "AWS")));
 	}
 
 	@Test
 	void placeCountsForRemoteRolesAndForCitiesWrittenDifferently() {
 		assertThat(scorer.score(STUDENT, posting(OpportunityType.JUNIOR, Domain.SOFTWARE, RemoteType.REMOTE,
-				List.of("Romania"), List.of())).reasons()).contains("Remote");
+				List.of("Romania"), List.of())).reasons()).contains(MatchReason.of(Code.REMOTE));
 		assertThat(scorer.score(STUDENT, posting(OpportunityType.JUNIOR, Domain.SOFTWARE, RemoteType.ONSITE,
-				List.of("Cluj, Jucu"), List.of())).reasons()).contains("In Cluj, Jucu, one of your cities");
+				List.of("Cluj, Jucu"), List.of())).reasons()).contains(MatchReason.of(Code.IN_YOUR_CITY, "Cluj, Jucu"));
 		MatchProfile bucharest = new MatchProfile(null, null, List.of(), List.of("București"));
 		assertThat(scorer.score(bucharest, posting(OpportunityType.JUNIOR, Domain.SOFTWARE, RemoteType.ONSITE,
-				List.of("Bucharest, Romania"), List.of())).reasons()).contains("In Bucharest, Romania, one of your cities");
+				List.of("Bucharest, Romania"), List.of())).reasons())
+			.contains(MatchReason.of(Code.IN_YOUR_CITY, "Bucharest, Romania"));
 	}
 
 	@Test
@@ -58,7 +62,7 @@ class MatchScorerTests {
 		MatchScore match = scorer.score(STUDENT, posting(OpportunityType.INTERNSHIP, Domain.SOFTWARE, RemoteType.ONSITE,
 				List.of("Iasi, Romania"), List.of("Java")));
 
-		assertThat(match.reasons()).contains("Not in your preferred cities");
+		assertThat(match.reasons()).contains(MatchReason.of(Code.NOT_IN_YOUR_CITIES));
 		assertThat(match.score()).as("50 + 0 + 15 + 10").isEqualTo(75);
 	}
 
@@ -70,17 +74,36 @@ class MatchScorerTests {
 		MatchProfile finalYear = new MatchProfile("Computer Science", 4, List.of(), List.of());
 
 		assertThat(scorer.score(firstYear, junior).score()).isLessThan(scorer.score(finalYear, junior).score());
-		assertThat(scorer.score(firstYear, junior).reasons()).contains("Usually for final-year students and graduates");
+		assertThat(scorer.score(firstYear, junior).reasons()).contains(MatchReason.of(Code.FOR_FINAL_YEARS));
 	}
 
 	@Test
-	void anEmptyProfileGivesAMiddleScoreWithoutPretendingToKnow() {
+	void anEmptyProfileGetsNoScoreInsteadOfPretendingToKnow() {
 		MatchScore match = scorer.score(new MatchProfile(null, null, List.of(), List.of()),
-				posting(OpportunityType.INTERNSHIP, Domain.FINANCE, RemoteType.HYBRID, List.of("Cluj-Napoca"),
-						List.of()));
+				posting(OpportunityType.INTERNSHIP, Domain.FINANCE, RemoteType.REMOTE, List.of("Cluj-Napoca"),
+						List.of("Excel")));
 
-		assertThat(match.score()).as("25 + 12 + 7 + 5").isEqualTo(49);
-		assertThat(match.reasons()).containsExactly("The posting names no specific skills");
+		assertThat(match.score()).isNull();
+		assertThat(match.reasons()).isEmpty();
+	}
+
+	@Test
+	void onlyThePartsTheProfileFilledInCount() {
+		MatchProfile skillsOnly = new MatchProfile(null, null, List.of("Java", "SQL", "Docker", "AWS"), List.of());
+
+		MatchScore match = scorer.score(skillsOnly, posting(OpportunityType.INTERNSHIP, Domain.SOFTWARE,
+				RemoteType.ONSITE, List.of("Iasi"), List.of("Java", "SQL", "Docker", "AWS", "Kubernetes")));
+
+		assertThat(match.score()).as("4 of 5 skills, nothing else to judge").isEqualTo(80);
+	}
+
+	@Test
+	void aPostingWithoutSkillsIsJudgedOnTheRest() {
+		MatchScore match = scorer.score(STUDENT, posting(OpportunityType.INTERNSHIP, Domain.SOFTWARE,
+				RemoteType.ONSITE, List.of("Cluj-Napoca"), List.of()));
+
+		assertThat(match.score()).as("place, stage and field all fit").isEqualTo(100);
+		assertThat(match.reasons()).first().isEqualTo(MatchReason.of(Code.NO_SKILLS_LISTED));
 	}
 
 	@Test
@@ -90,13 +113,14 @@ class MatchScorerTests {
 		MatchScore outside = scorer.score(STUDENT, posting(OpportunityType.INTERNSHIP, Domain.LEGAL,
 				RemoteType.REMOTE, List.of(), List.of()));
 
-		assertThat(inField.score() - outside.score()).isEqualTo(MatchScorer.FIELD);
+		assertThat(inField.score()).isEqualTo(100);
+		assertThat(outside.score()).as("40 of 50: place and stage, no field").isEqualTo(80);
 	}
 
 	@Test
 	void aPostingThatIsNotEarlyCareerSaysSo() {
 		assertThat(scorer.score(STUDENT, posting(OpportunityType.OTHER, Domain.SOFTWARE, RemoteType.REMOTE, List.of(),
-				List.of())).reasons()).contains("Not marked as an early-career role");
+				List.of())).reasons()).contains(MatchReason.of(Code.NOT_EARLY_CAREER));
 	}
 
 	private static PostingResponse posting(OpportunityType type, Domain domain, RemoteType remote,

@@ -6,6 +6,8 @@ import dev.init.classification.SkillExtractor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -63,6 +65,15 @@ class AccountController {
 	@PutMapping("/me/profile")
 	MeResponse updateProfile(OAuth2AuthenticationToken authentication, @Valid @RequestBody ProfileRequest request) {
 		return MeResponse.of(accounts.updateProfile(user(authentication), request));
+	}
+
+	/** The language the user reads Init in, so their alert emails use it too. */
+	@PutMapping("/me/language")
+	MeResponse changeLanguage(OAuth2AuthenticationToken authentication, @Valid @RequestBody LanguageRequest request) {
+		return MeResponse.of(accounts.changeLanguage(user(authentication), request.language()));
+	}
+
+	record LanguageRequest(@NotNull @Pattern(regexp = "en|ro") String language) {
 	}
 
 	/** Deletes the account and everything stored for it, then ends the session. */

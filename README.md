@@ -42,6 +42,9 @@ Implemented so far:
 - Saved searches with a "new since your last visit" count and optional daily email alerts, sent through
   a transactional outbox and Brevo's HTTP API ([ADR 0010](docs/adr/0010-email-alerts-through-an-outbox.md))
 - "Hiring now": the companies with the most early-career postings in the last 14 days
+- English and Romanian (match reasons and alert emails included), light and dark themes, chosen from the
+  account menu; visitors browse freely and are asked to sign in only when they save something
+  ([ADR 0011](docs/adr/0011-two-languages-and-themes.md))
 - Optional LLM second pass (Groq, strict JSON schema) that refines the rules' classification,
   cached by content and measured on the same labelled set
 - Rule-based early-career classification in English and Romanian (opportunity type, domain, location),

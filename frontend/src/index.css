@@ -1,7 +1,15 @@
 @import 'tailwindcss';
 
+/* Dark mode follows a class on <html> (set from the theme menu, or from the system when the theme is
+   "system"), not only the media query, so the visitor can choose. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
 }
 
 @layer base {

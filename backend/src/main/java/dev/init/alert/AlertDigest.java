@@ -84,7 +84,7 @@ public class AlertDigest {
 				search.markAlerted(now);
 			}
 			if (!sections.isEmpty()) {
-				AlertEmails.Email email = AlertEmails.of(sections, properties.baseUrl());
+				AlertEmails.Email email = AlertEmails.of(sections, properties.baseUrl(), user.getLanguage());
 				outbox.save(new OutboxEmail(user.getId(), user.getEmail(), email.subject(), email.html(), now));
 				emails++;
 			}
