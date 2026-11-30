@@ -159,8 +159,10 @@ function Test-SmartRecruiters([string]$Company, [string]$Id) {
 function Test-Ashby([string]$Company, [string]$Board) {
     $response = Get-Json "https://api.ashbyhq.com/posting-api/job-board/$Board"
     if ($response.Status -ne 200 -or $null -eq $response.Data) { return $null }
-    # Unlisted jobs are meant to be reached by direct link only; Init skips them too.
-    $jobs = @(ConvertTo-Array $response.Data.jobs | Where-Object { $_.isListed -ne $false })
+    # Unlisted jobs are meant to be reached by direct link only; Init skips them too. The array goes
+    # into a variable first: piping a function's ", @(...)" output would pass the whole array as one item.
+    $all = ConvertTo-Array $response.Data.jobs
+    $jobs = @($all | Where-Object { $_.isListed -ne $false })
     $titles = @($jobs | Where-Object {
             $job = $_
             $names = @($job.location) + @($job.secondaryLocations | ForEach-Object { $_.location })
