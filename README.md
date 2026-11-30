@@ -13,8 +13,8 @@ free instance that sleeps after 15 minutes without visitors, so the first page c
 | Postings feed | A posting, for a signed-in student |
 |---|---|
 | ![The feed with filters and the companies hiring now](docs/images/feed.png) | ![A posting with its match score and the application tracker](docs/images/posting.png) |
-| **Application tracker** | **Account menu, dark theme, Romanian** |
-| ![Tracked postings in one column per stage](docs/images/applications.png) | ![The account menu with theme and language](docs/images/menu.png) |
+| **Application tracker** | **Profile and account menu** |
+| ![Tracked postings in one column per stage](docs/images/applications.png) | ![The profile form and the account menu with theme and language](docs/images/profile.png) |
 
 ---
 
