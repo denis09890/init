@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { ApplicationStatus, MatchScore, Posting } from '../api/types.ts'
+import { useI18n } from '../i18n/context.ts'
 import { formatLocations, postedLabel } from '../lib/format.ts'
-import { APPLICATION_STATUS_LABELS } from '../lib/labels.ts'
 import MatchSummary from './MatchSummary.tsx'
 import PostingBadges from './PostingBadges.tsx'
 
@@ -16,6 +16,7 @@ interface PostingCardProps {
 }
 
 export default function PostingCard({ posting, from, match, status }: PostingCardProps) {
+  const { t, language } = useI18n()
   return (
     <article className="card p-4 transition-colors hover:border-indigo-300 dark:hover:border-indigo-700">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
@@ -31,15 +32,15 @@ export default function PostingCard({ posting, from, match, status }: PostingCar
         <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
           {status && (
             <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
-              {APPLICATION_STATUS_LABELS[status]}
+              {t(`status.${status}`)}
             </span>
           )}
-          {postedLabel(posting)}
+          {postedLabel(posting, language)}
         </p>
       </div>
 
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        {posting.company.name} · {formatLocations(posting.locations)}
+        {posting.company.name} · {formatLocations(posting.locations, language)}
       </p>
 
       <div className="mt-3">

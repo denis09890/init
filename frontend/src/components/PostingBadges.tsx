@@ -1,5 +1,5 @@
 import type { Posting } from '../api/types.ts'
-import { DOMAIN_LABELS, OPPORTUNITY_TYPE_LABELS, REMOTE_LABELS } from '../lib/labels.ts'
+import { useI18n } from '../i18n/context.ts'
 import Badge from './Badge.tsx'
 
 interface PostingBadgesProps {
@@ -8,27 +8,28 @@ interface PostingBadgesProps {
 
 /** The type, domain and workplace of a posting, and whether it is paid. */
 export default function PostingBadges({ posting }: PostingBadgesProps) {
+  const { t } = useI18n()
   return (
     <ul className="flex flex-wrap gap-2">
       <li>
-        <Badge tone="indigo">{OPPORTUNITY_TYPE_LABELS[posting.opportunityType]}</Badge>
+        <Badge tone="indigo">{t(`type.${posting.opportunityType}`)}</Badge>
       </li>
       <li>
-        <Badge>{DOMAIN_LABELS[posting.domain]}</Badge>
+        <Badge>{t(`domain.${posting.domain}`)}</Badge>
       </li>
       {posting.remoteType !== 'UNKNOWN' && (
         <li>
-          <Badge>{REMOTE_LABELS[posting.remoteType]}</Badge>
+          <Badge>{t(`remote.${posting.remoteType}`)}</Badge>
         </li>
       )}
       {posting.paid === true && (
         <li>
-          <Badge tone="emerald">Paid</Badge>
+          <Badge tone="emerald">{t('filters.paid')}</Badge>
         </li>
       )}
       {posting.paid === false && (
         <li>
-          <Badge tone="amber">Unpaid</Badge>
+          <Badge tone="amber">{t('filters.unpaid')}</Badge>
         </li>
       )}
     </ul>

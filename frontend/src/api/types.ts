@@ -81,18 +81,42 @@ export interface Me {
   provider: string
   displayName: string | null
   email: string | null
+  /** `en` or `ro`: the language of the user's alert emails. */
+  language: string
   profile: Profile
+}
+
+export const MATCH_REASON_CODES = [
+  'SKILLS_HAVE',
+  'SKILLS_MISSING',
+  'NO_SKILLS_LISTED',
+  'REMOTE',
+  'IN_YOUR_CITY',
+  'NOT_IN_YOUR_CITIES',
+  'FOR_STUDENTS',
+  'FOR_FINAL_YEARS',
+  'JUNIOR_OR_GRADUATE',
+  'NOT_EARLY_CAREER',
+  'FITS_FIELD',
+] as const
+export type MatchReasonCode = (typeof MATCH_REASON_CODES)[number]
+
+/** One part of a score's explanation; the page writes it as a sentence in the reader's language. */
+export interface MatchReason {
+  code: MatchReasonCode
+  /** Skills, a location, a year of study or a field, depending on the code. */
+  values: string[]
 }
 
 /** How well a posting fits the signed-in user's profile (`GET /api/me/matches`). */
 export interface MatchScore {
   postingId: number
-  /** 0-100. */
-  score: number
+  /** 0-100, or null when the profile says nothing that can be compared with the posting. */
+  score: number | null
   matchedSkills: string[]
   missingSkills: string[]
-  /** One short sentence per part of the score, most important first. */
-  reasons: string[]
+  /** One per part of the score, most important first. */
+  reasons: MatchReason[]
 }
 
 export interface Recommendation {

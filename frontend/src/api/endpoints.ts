@@ -13,6 +13,8 @@ export const PROVIDERS_URL = '/api/auth/providers'
 
 export const LOGOUT_URL = '/api/logout'
 
+export const LANGUAGE_URL = '/api/me/language'
+
 export const RECOMMENDATIONS_URL = '/api/me/recommendations'
 
 export const APPLICATIONS_URL = '/api/me/applications'

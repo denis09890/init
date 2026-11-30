@@ -2,33 +2,37 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError } from '../api/client.ts'
-import { APPLICATIONS_URL, matchesUrl, ME_URL, postingUrl } from '../api/endpoints.ts'
-import type { MatchScore, Me, Posting, TrackedApplication } from '../api/types.ts'
+import { APPLICATIONS_URL, matchesUrl, postingUrl } from '../api/endpoints.ts'
+import type { MatchScore, Posting, TrackedApplication } from '../api/types.ts'
 import { useJson } from '../api/useJson.ts'
 import MatchSummary from '../components/MatchSummary.tsx'
 import PostingBadges from '../components/PostingBadges.tsx'
-import TrackerPanel from '../components/TrackerPanel.tsx'
 import { ErrorPanel, LoadingDetail } from '../components/StatusViews.tsx'
+import TrackerPanel from '../components/TrackerPanel.tsx'
+import { useI18n } from '../i18n/context.ts'
 import { formatDate, formatLocations } from '../lib/format.ts'
-import { REMOTE_LABELS } from '../lib/labels.ts'
 import { safeExternalUrl } from '../lib/url.ts'
-import { DEFAULT_TITLE, useDocumentTitle } from '../lib/useDocumentTitle.ts'
+import { useDocumentTitle } from '../lib/useDocumentTitle.ts'
+import { useSession } from '../session/context.ts'
 import NotFoundPage from './NotFoundPage.tsx'
 
 export default function PostingPage() {
+  const { t, rich, language } = useI18n()
+  const { me, status } = useSession()
   const { id = '' } = useParams()
   const location = useLocation()
   const from = backTarget(location.state)
   const resource = useJson<Posting>(postingUrl(id))
   // while another posting is loading, data may still be the previous one
   const posting = resource.data !== null && String(resource.data.id) === id ? resource.data : null
-  const me = useJson<Me>(ME_URL)
-  const matches = useJson<MatchScore[]>(me.data && posting ? matchesUrl([posting.id]) : null)
+  const matches = useJson<MatchScore[]>(me && posting ? matchesUrl([posting.id]) : null)
   const match = matches.data?.find((candidate) => candidate.postingId === posting?.id)
-  const tracked = useJson<TrackedApplication[]>(me.data ? APPLICATIONS_URL : null)
+  const tracked = useJson<TrackedApplication[]>(me ? APPLICATIONS_URL : null)
   const application = tracked.data?.find((candidate) => candidate.posting.id === posting?.id)
+  // a visitor sees the tracker too (it asks them to sign in); a user once their list has loaded
+  const showTracker = status === 'signedOut' || (me !== null && tracked.data !== null)
 
-  useDocumentTitle(posting ? `${posting.title} · ${posting.company.name} | Init` : DEFAULT_TITLE)
+  useDocumentTitle(posting ? `${posting.title} · ${posting.company.name} | Init` : t('app.title'))
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [id])
@@ -36,7 +40,7 @@ export default function PostingPage() {
   if (resource.error) {
     const error = resource.error
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
-      return <NotFoundPage title="Posting not found" message="This posting does not exist, or it was removed." />
+      return <NotFoundPage title={t('posting.notFoundTitle')} message={t('posting.notFoundText')} />
     }
     return <ErrorPanel error={error} onRetry={resource.retry} />
   }
@@ -48,7 +52,7 @@ export default function PostingPage() {
   return (
     <article className="mx-auto max-w-3xl">
       <Link to={from} className="text-sm text-indigo-600 hover:underline dark:text-indigo-400">
-        ← Back to postings
+        {t('posting.back')}
       </Link>
 
       {posting.status === 'CLOSED' && (
@@ -56,8 +60,9 @@ export default function PostingPage() {
           role="status"
           className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
         >
-          This posting is no longer listed by the company
-          {posting.closedAt ? ` (closed ${formatDate(posting.closedAt)})` : ''}.
+          {posting.closedAt
+            ? t('posting.closedOn', { date: formatDate(posting.closedAt, language) })
+            : t('posting.closed')}
         </p>
       )}
 
@@ -75,36 +80,41 @@ export default function PostingPage() {
         <PostingBadges posting={posting} />
       </div>
 
-      {match && (
+      {match && match.score !== null && (
         <section className="card mt-6 p-4" aria-labelledby="match-heading">
           <h2 id="match-heading" className="text-sm font-medium text-slate-500 dark:text-slate-400">
-            How well it fits your profile
+            {t('match.heading')}
           </h2>
           <div className="mt-2">
             <MatchSummary match={match} detailed />
           </div>
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Based on your <Link to="/profile" className="underline">profile</Link> and what the posting
-            says. A simple explained estimate, not a verdict.
+            {rich('match.note', {
+              profile: (
+                <Link to="/profile" className="underline">
+                  {t('match.noteProfile')}
+                </Link>
+              ),
+            })}
           </p>
         </section>
       )}
 
-      {me.data && tracked.data && (
-        <TrackerPanel postingId={posting.id} application={application} onChange={tracked.retry} />
-      )}
+      {showTracker && <TrackerPanel postingId={posting.id} application={application} onChange={tracked.retry} />}
 
       <dl className="card mt-6 grid gap-4 p-4 sm:grid-cols-2">
-        <Detail label="Location">{formatLocations(posting.locations)}</Detail>
-        <Detail label="Workplace">{REMOTE_LABELS[posting.remoteType]}</Detail>
-        <Detail label="Posted">{posting.postedAt ? formatDate(posting.postedAt) : 'Not stated'}</Detail>
-        <Detail label="First seen by Init">{formatDate(posting.firstSeenAt)}</Detail>
+        <Detail label={t('posting.location')}>{formatLocations(posting.locations, language)}</Detail>
+        <Detail label={t('posting.workplace')}>{t(`remote.${posting.remoteType}`)}</Detail>
+        <Detail label={t('posting.posted')}>
+          {posting.postedAt ? formatDate(posting.postedAt, language) : t('posting.notStated')}
+        </Detail>
+        <Detail label={t('posting.firstSeen')}>{formatDate(posting.firstSeenAt, language)}</Detail>
       </dl>
 
       {posting.skills.length > 0 && (
         <section className="mt-6" aria-labelledby="skills-heading">
           <h2 id="skills-heading" className="text-sm font-medium text-slate-500 dark:text-slate-400">
-            Skills mentioned
+            {t('posting.skills')}
           </h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {posting.skills.map((skill) => (
@@ -118,7 +128,7 @@ export default function PostingPage() {
 
       {posting.snippet && (
         <section className="mt-6">
-          <h2 className="text-sm font-medium text-slate-500 dark:text-slate-400">Preview</h2>
+          <h2 className="text-sm font-medium text-slate-500 dark:text-slate-400">{t('posting.preview')}</h2>
           <p className="mt-2 text-slate-700 dark:text-slate-200">{posting.snippet}</p>
         </section>
       )}
@@ -126,16 +136,12 @@ export default function PostingPage() {
       <div className="mt-8">
         {original ? (
           <a href={original} target="_blank" rel="noopener noreferrer" className="btn-primary">
-            View the full posting and apply ↗
+            {t('posting.apply')}
           </a>
         ) : (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            The link to the original posting is not available.
-          </p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('posting.noLink')}</p>
         )}
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-          You continue on the company's own site. Init does not host full descriptions or applications.
-        </p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('posting.leaving')}</p>
       </div>
     </article>
   )

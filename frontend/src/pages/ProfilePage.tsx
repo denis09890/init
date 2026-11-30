@@ -1,52 +1,46 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, sendJson } from '../api/client.ts'
-import { ME_URL, PROFILE_URL, PROVIDERS_URL, SKILLS_URL, signInUrl } from '../api/endpoints.ts'
+import { ME_URL, PROFILE_URL, SKILLS_URL } from '../api/endpoints.ts'
 import type { Me, Profile } from '../api/types.ts'
 import { useJson } from '../api/useJson.ts'
+import SignInPrompt from '../components/SignInPrompt.tsx'
 import { ErrorPanel, LoadingDetail } from '../components/StatusViews.tsx'
+import { useI18n } from '../i18n/context.ts'
 import { useDocumentTitle } from '../lib/useDocumentTitle.ts'
+import { useSession } from '../session/context.ts'
 
 const STUDY_YEARS = [1, 2, 3, 4, 5, 6] as const
 
-export default function ProfilePage() {
-  useDocumentTitle('Your profile | Init')
-  const me = useJson<Me>(ME_URL)
-  const skills = useJson<string[]>(SKILLS_URL)
-  const providers = useJson<string[]>(PROVIDERS_URL)
+const PROVIDER_NAMES: Record<string, string> = { github: 'GitHub', google: 'Google' }
 
-  if (me.error instanceof ApiError && me.error.status === 401) {
-    return (
-      <section className="mx-auto max-w-xl">
-        <h1 className="text-2xl font-bold tracking-tight">Your profile</h1>
-        <p className="mt-2 text-slate-600 dark:text-slate-300">
-          Sign in to keep a profile: what you study, your skills and the cities you would work in.
-        </p>
-        <div className="mt-4 flex gap-2">
-          {(providers.data ?? []).map((provider) => (
-            <a key={provider} href={signInUrl(provider)} className="btn-primary">
-              Sign in with {provider === 'github' ? 'GitHub' : provider === 'google' ? 'Google' : provider}
-            </a>
-          ))}
-        </div>
-      </section>
-    )
+export default function ProfilePage() {
+  const { t } = useI18n()
+  const { me, status, error, refresh } = useSession()
+  useDocumentTitle(`${t('profile.title')} | Init`)
+  const skills = useJson<string[]>(SKILLS_URL)
+
+  if (status === 'signedOut') {
+    return <SignInPrompt title={t('profile.title')} text={t('profile.signIn')} />
   }
-  if (me.error) {
-    return <ErrorPanel error={me.error} onRetry={me.retry} />
+  if (status === 'error') {
+    return <ErrorPanel error={error ?? new Error()} onRetry={refresh} />
   }
-  if (!me.data || !skills.data) {
+  if (!me || !skills.data) {
     return <LoadingDetail />
   }
-  return <ProfileForm me={me.data} vocabulary={skills.data} />
+  return <ProfileForm me={me} vocabulary={skills.data} onSaved={refresh} />
 }
 
 interface ProfileFormProps {
   me: Me
   vocabulary: string[]
+  /** Reloads the signed-in user, so other pages see the new profile. */
+  onSaved: () => void
 }
 
-function ProfileForm({ me, vocabulary }: ProfileFormProps) {
+function ProfileForm({ me, vocabulary, onSaved }: ProfileFormProps) {
+  const { t } = useI18n()
   const [fieldOfStudy, setFieldOfStudy] = useState(me.profile.fieldOfStudy ?? '')
   const [studyYear, setStudyYear] = useState(me.profile.studyYear === null ? '' : String(me.profile.studyYear))
   const [skills, setSkills] = useState<string[]>(me.profile.skills)
@@ -73,60 +67,63 @@ function ProfileForm({ me, vocabulary }: ProfileFormProps) {
     }
     try {
       await sendJson<Me>('PUT', PROFILE_URL, profile)
-      setStatus('Saved.')
+      setStatus(t('profile.saved'))
+      onSaved()
     } catch (error) {
-      setStatus(error instanceof ApiError && error.detail ? error.detail : 'The profile could not be saved.')
+      setStatus(error instanceof ApiError && error.detail ? error.detail : t('profile.saveError'))
     } finally {
       setSaving(false)
     }
   }
 
   async function deleteAccount() {
-    if (!window.confirm('Delete your account, profile, applications and saved searches? This cannot be undone.')) {
+    if (!window.confirm(t('profile.deleteConfirm'))) {
       return
     }
     try {
       await sendJson('DELETE', ME_URL)
       window.location.assign('/')
     } catch {
-      setStatus('The account could not be deleted.')
+      setStatus(t('profile.deleteError'))
     }
   }
 
+  const provider = PROVIDER_NAMES[me.provider] ?? me.provider
   return (
     <section className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold tracking-tight">Your profile</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{t('profile.title')}</h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Signed in with {me.provider === 'github' ? 'GitHub' : 'Google'}
-        {me.email ? ` as ${me.email}` : ''}. Everything here is optional.
+        {me.email
+          ? t('profile.signedInWithEmail', { provider, email: me.email })
+          : t('profile.signedInWith', { provider })}
       </p>
 
       <form className="card mt-6 grid gap-5 p-5" onSubmit={(event) => void save(event)}>
         <label className="grid gap-1">
-          <span className="text-sm font-medium">Field of study</span>
+          <span className="text-sm font-medium">{t('profile.field')}</span>
           <input
             className="field"
             value={fieldOfStudy}
             maxLength={100}
-            placeholder="e.g. Computer Science, Economics, Law"
+            placeholder={t('profile.fieldPlaceholder')}
             onChange={(event) => setFieldOfStudy(event.target.value)}
           />
         </label>
 
         <label className="grid gap-1">
-          <span className="text-sm font-medium">Year of study</span>
+          <span className="text-sm font-medium">{t('profile.year')}</span>
           <select className="field" value={studyYear} onChange={(event) => setStudyYear(event.target.value)}>
-            <option value="">Not a student / not saying</option>
+            <option value="">{t('profile.yearNone')}</option>
             {STUDY_YEARS.map((year) => (
               <option key={year} value={year}>
-                Year {year}
+                {t('profile.yearOption', { year })}
               </option>
             ))}
           </select>
         </label>
 
         <fieldset className="grid gap-2">
-          <legend className="text-sm font-medium">Skills ({skills.length} selected)</legend>
+          <legend className="text-sm font-medium">{t('profile.skills', { count: skills.length })}</legend>
           <div className="flex flex-wrap gap-2">
             {vocabulary.map((skill) => (
               <button
@@ -143,19 +140,19 @@ function ProfileForm({ me, vocabulary }: ProfileFormProps) {
         </fieldset>
 
         <label className="grid gap-1">
-          <span className="text-sm font-medium">Preferred cities</span>
+          <span className="text-sm font-medium">{t('profile.cities')}</span>
           <input
             className="field"
             value={cities}
-            placeholder="e.g. Cluj-Napoca, București, Remote"
+            placeholder={t('profile.citiesPlaceholder')}
             onChange={(event) => setCities(event.target.value)}
           />
-          <span className="text-xs text-slate-500 dark:text-slate-400">Separate them with commas.</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{t('profile.citiesHint')}</span>
         </label>
 
         <div className="flex items-center gap-3">
           <button type="submit" className="btn-primary" disabled={saving}>
-            {saving ? 'Saving…' : 'Save profile'}
+            {saving ? t('common.saving') : t('profile.save')}
           </button>
           <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
             {status}
@@ -164,13 +161,10 @@ function ProfileForm({ me, vocabulary }: ProfileFormProps) {
       </form>
 
       <div className="mt-8 border-t border-slate-200 pt-4 dark:border-slate-800">
-        <h2 className="text-sm font-medium">Delete account</h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Removes your account, profile, applications and saved searches from Init. Your GitHub or Google account is
-          not affected.
-        </p>
+        <h2 className="text-sm font-medium">{t('profile.deleteTitle')}</h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('profile.deleteText')}</p>
         <button type="button" className="btn-secondary mt-3" onClick={() => void deleteAccount()}>
-          Delete my account
+          {t('profile.deleteButton')}
         </button>
       </div>
     </section>
