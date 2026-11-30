@@ -1,17 +1,19 @@
 package dev.init.match;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import dev.init.classification.Domain;
+import dev.init.match.MatchReason.Code;
 import dev.init.posting.PostingResponse;
 import dev.init.source.RemoteType;
 import org.springframework.stereotype.Component;
 
 /**
  * Scores how well a posting fits a profile, out of 100, and says why. An explainable heuristic, not a
- * learned model (docs/adr/0009-explainable-match-score.md):
+ * learned model (docs/adr/0009-explainable-match-score.md). Four parts, with these weights:
  * <ul>
  * <li><b>Skills, 50:</b> the share of the posting's skills the profile has.</li>
  * <li><b>Place, 25:</b> remote, or in one of the preferred cities.</li>
@@ -19,8 +21,11 @@ import org.springframework.stereotype.Component;
  * suit final-year students and graduates.</li>
  * <li><b>Field, 10:</b> the posting's domain is one the field of study usually leads to.</li>
  * </ul>
- * A part the profile says nothing about counts half, so an empty profile gives about 50 everywhere
- * instead of 0, and filling in the profile moves the score both ways.
+ * Only the parts that can be judged count: the profile has to say something about them (skills, cities,
+ * year, a recognised field), and the skills part also needs a posting that names skills. The score is the
+ * share of the points of those parts, so "80%" with only skills filled in means "you have 80% of the skills
+ * asked for". With nothing to judge there is no score at all, rather than a number that pretends to know.
+ * The reasons are codes with values ({@link MatchReason}); the frontend writes them in the reader's language.
  */
 @Component
 public class MatchScorer {
@@ -37,52 +42,80 @@ public class MatchScorer {
 	static final int FINAL_YEARS_FROM = 3;
 
 	public MatchScore score(MatchProfile profile, PostingResponse posting) {
-		List<String> reasons = new ArrayList<>();
+		Tally tally = new Tally();
 		List<String> matched = new ArrayList<>();
 		List<String> missing = new ArrayList<>();
-		int score = skills(profile, posting, matched, missing, reasons) + place(profile, posting, reasons)
-				+ stage(profile, posting, reasons) + field(profile, posting, reasons);
-		return new MatchScore(posting.id(), Math.clamp(score, 0, 100), matched, missing, reasons);
+		skills(profile, posting, matched, missing, tally);
+		place(profile, posting, tally);
+		stage(profile, posting, tally);
+		field(profile, posting, tally);
+		return new MatchScore(posting.id(), tally.score(), matched, missing, tally.reasons);
 	}
 
-	private static int skills(MatchProfile profile, PostingResponse posting, List<String> matched,
-			List<String> missing, List<String> reasons) {
+	/** The points earned, the points of the parts that could be judged, and the reasons. */
+	private static final class Tally {
+
+		private final List<MatchReason> reasons = new ArrayList<>();
+
+		private double earned;
+
+		private int possible;
+
+		void judge(int weight, double points) {
+			possible += weight;
+			earned += points;
+		}
+
+		/** Out of 100, or null when no part could be judged. */
+		Integer score() {
+			return possible == 0 ? null : Math.clamp(Math.round(100 * earned / possible), 0, 100);
+		}
+
+	}
+
+	private static void skills(MatchProfile profile, PostingResponse posting, List<String> matched,
+			List<String> missing, Tally tally) {
+		if (profile.skills().isEmpty()) {
+			return;
+		}
 		if (posting.skills().isEmpty()) {
-			reasons.add("The posting names no specific skills");
-			return SKILLS / 2;
+			tally.reasons.add(MatchReason.of(Code.NO_SKILLS_LISTED));
+			return;
 		}
 		Set<String> mine = Set.copyOf(profile.skills());
 		for (String skill : posting.skills()) {
 			(mine.contains(skill) ? matched : missing).add(skill);
 		}
 		if (!matched.isEmpty()) {
-			reasons.add("You have " + join(matched));
+			tally.reasons.add(new MatchReason(Code.SKILLS_HAVE, matched));
 		}
 		if (!missing.isEmpty()) {
-			reasons.add("Missing " + join(missing));
+			tally.reasons.add(new MatchReason(Code.SKILLS_MISSING, missing));
 		}
-		return Math.round((float) SKILLS * matched.size() / posting.skills().size());
+		tally.judge(SKILLS, (double) SKILLS * matched.size() / posting.skills().size());
 	}
 
-	private static int place(MatchProfile profile, PostingResponse posting, List<String> reasons) {
-		if (posting.remoteType() == RemoteType.REMOTE) {
-			reasons.add("Remote");
-			return PLACE;
-		}
+	private static void place(MatchProfile profile, PostingResponse posting, Tally tally) {
 		if (profile.cities().isEmpty()) {
-			return PLACE / 2;
+			return;
+		}
+		if (posting.remoteType() == RemoteType.REMOTE) {
+			tally.reasons.add(MatchReason.of(Code.REMOTE));
+			tally.judge(PLACE, PLACE);
+			return;
 		}
 		for (String location : posting.locations()) {
 			Set<String> place = placeWords(location);
 			for (String city : profile.cities()) {
 				if (placeWords(city).stream().anyMatch(place::contains)) {
-					reasons.add("In " + location + ", one of your cities");
-					return PLACE;
+					tally.reasons.add(MatchReason.of(Code.IN_YOUR_CITY, location));
+					tally.judge(PLACE, PLACE);
+					return;
 				}
 			}
 		}
-		reasons.add("Not in your preferred cities");
-		return 0;
+		tally.reasons.add(MatchReason.of(Code.NOT_IN_YOUR_CITIES));
+		tally.judge(PLACE, 0);
 	}
 
 	/**
@@ -90,7 +123,7 @@ public class MatchScorer {
 	 * words ("de", "ro") are left out, and Bucharest has two spellings.
 	 */
 	static Set<String> placeWords(String place) {
-		Set<String> words = new java.util.HashSet<>();
+		Set<String> words = new HashSet<>();
 		for (String word : FieldOfStudyDomains.normalize(place).split(" ")) {
 			// "romania" is in most locations, so it would make every city match every other
 			if (word.length() >= 3 && !word.equals("romania")) {
@@ -100,48 +133,45 @@ public class MatchScorer {
 		return words;
 	}
 
-	private static int stage(MatchProfile profile, PostingResponse posting, List<String> reasons) {
+	private static void stage(MatchProfile profile, PostingResponse posting, Tally tally) {
 		Integer year = profile.studyYear();
-		return switch (posting.opportunityType()) {
+		if (year == null) {
+			return;
+		}
+		switch (posting.opportunityType()) {
 			case INTERNSHIP, WORKING_STUDENT -> {
-				if (year == null) {
-					yield STAGE / 2;
-				}
-				reasons.add("Made for students like you (year " + year + ")");
-				yield STAGE;
+				tally.reasons.add(MatchReason.of(Code.FOR_STUDENTS, String.valueOf(year)));
+				tally.judge(STAGE, STAGE);
 			}
 			case GRADUATE_PROGRAM, JUNIOR -> {
-				if (year != null && year < FINAL_YEARS_FROM) {
-					reasons.add("Usually for final-year students and graduates");
-					yield STAGE / 3;
+				if (year < FINAL_YEARS_FROM) {
+					tally.reasons.add(MatchReason.of(Code.FOR_FINAL_YEARS));
+					tally.judge(STAGE, STAGE / 3);
 				}
-				reasons.add("A junior or graduate role");
-				yield STAGE;
+				else {
+					tally.reasons.add(MatchReason.of(Code.JUNIOR_OR_GRADUATE));
+					tally.judge(STAGE, STAGE);
+				}
 			}
 			case OTHER -> {
-				reasons.add("Not marked as an early-career role");
-				yield 0;
+				tally.reasons.add(MatchReason.of(Code.NOT_EARLY_CAREER));
+				tally.judge(STAGE, 0);
 			}
-		};
+		}
 	}
 
-	private static int field(MatchProfile profile, PostingResponse posting, List<String> reasons) {
+	private static void field(MatchProfile profile, PostingResponse posting, Tally tally) {
 		Set<Domain> domains = FieldOfStudyDomains.of(profile.fieldOfStudy());
 		if (domains.isEmpty()) {
-			return FIELD / 2;
+			return;
 		}
 		if (domains.contains(posting.domain())) {
-			reasons.add("Fits your field (" + profile.fieldOfStudy().strip() + ")");
-			return FIELD;
+			tally.reasons.add(MatchReason.of(Code.FITS_FIELD, profile.fieldOfStudy().strip()));
+			tally.judge(FIELD, FIELD);
 		}
-		return 0;
-	}
-
-	private static String join(List<String> items) {
-		if (items.size() == 1) {
-			return items.getFirst();
+		else {
+			tally.judge(FIELD, 0);
 		}
-		return String.join(", ", items.subList(0, items.size() - 1)) + " and " + items.getLast();
 	}
 
 }

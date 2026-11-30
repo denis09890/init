@@ -45,7 +45,10 @@ class MatchController {
 		return postings.findByIds(ids).stream().map(posting -> scorer.score(profile, posting)).toList();
 	}
 
-	/** The feed's postings that fit the profile best, best first; ties go to the newer posting. */
+	/**
+	 * The feed's postings that fit the profile best, best first; ties go to the newer posting, and postings
+	 * without a score (an empty profile) come last.
+	 */
 	@GetMapping("/recommendations")
 	List<Recommendation> recommendations(OAuth2AuthenticationToken authentication,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
@@ -54,7 +57,9 @@ class MatchController {
 		return postings.findFeed(FEED_LIMIT)
 			.stream()
 			.map(posting -> new Recommendation(posting, scorer.score(profile, posting)))
-			.sorted(Comparator.comparingInt((Recommendation recommendation) -> recommendation.match().score()).reversed())
+			.sorted(Comparator.comparing((Recommendation recommendation) -> recommendation.match().score(),
+					Comparator.nullsFirst(Comparator.<Integer>naturalOrder()))
+				.reversed())
 			.limit(size)
 			.toList();
 	}

@@ -79,6 +79,22 @@ class AccountApiTests {
 	}
 
 	@Test
+	void remembersTheLanguageForAlertEmails() throws Exception {
+		mockMvc.perform(get("/api/me").with(githubUser(42, "denis", "Denis P")))
+			.andExpect(jsonPath("$.language").value("en"));
+
+		mockMvc.perform(put("/api/me/language").with(githubUser(42, "denis", "Denis P")).with(csrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"language\": \"ro\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.language").value("ro"));
+		mockMvc.perform(put("/api/me/language").with(githubUser(42, "denis", "Denis P")).with(csrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"language\": \"fr\"}"))
+			.andExpect(status().isBadRequest());
+	}
+
+	@Test
 	void aChangeWithoutCsrfTokenIsRefused() throws Exception {
 		mockMvc.perform(put("/api/me/profile").with(githubUser(42, "denis", "Denis P"))
 			.contentType(MediaType.APPLICATION_JSON)

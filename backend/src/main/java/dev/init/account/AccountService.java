@@ -72,6 +72,16 @@ public class AccountService {
 		return managed;
 	}
 
+	/**
+	 * @throws IllegalArgumentException for a language Init is not written in
+	 */
+	@Transactional
+	public UserAccount changeLanguage(UserAccount user, String language) {
+		UserAccount managed = users.findById(user.getId()).orElseThrow();
+		managed.changeLanguage(language);
+		return managed;
+	}
+
 	@Transactional
 	public void delete(UserAccount user) {
 		users.deleteById(user.getId());
