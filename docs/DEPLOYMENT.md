@@ -67,6 +67,9 @@ before it reaches the platform.
 - **Sleeping instances.** Free plans often stop an idle service. The scheduled ingestion and the email
   alerts then run only while the service is awake; data stays in the database, and alerts that became
   due while it slept go out a few minutes after it wakes up.
+- **Caching.** The frontend's hashed files under `/assets/` are cached for a year (a new build gives them
+  new names); pages and API answers are never cached, so a deploy shows on the next page load. A tab left
+  open from before a deploy keeps the old version until it is reloaded.
 - **Brevo API key.** Create it with restricted access (only "Transactional email: All") and without IP
   restrictions: free web services have no fixed outgoing IP. Brevo expires a key after 90 days without
   use; if no alert was sent in that time, generate a new one (the logs show `Sending email ... failed`
