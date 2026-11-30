@@ -48,7 +48,9 @@ shows a short preview, never the full text.
 **Under the hood**
 
 - Connectors for the public APIs of Greenhouse, Lever, SmartRecruiters and Ashby, Personio XML feeds and
-  schema.org `JobPosting` data on career pages (with `robots.txt` support); 24 verified companies
+  schema.org `JobPosting` data on career pages, including sites that link one page per job (with
+  `robots.txt` checked for every page; [ADR 0012](docs/adr/0012-json-ld-listing-connector.md));
+  25 verified companies
 - Ingestion on virtual threads with per-host rate limiting and retries, raw payloads kept as JSONB, and
   NEW / UPDATED / CLOSED detection with a history of every run
 - A rule-based classifier in English and Romanian (opportunity type, domain, seniority, location),

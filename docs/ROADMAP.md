@@ -71,6 +71,8 @@ frontend.
 - [ ] Company pages with hiring history
 - [ ] Public market insights (most requested skills per field and city, trends)
 - [ ] Manual submissions with admin review
+- [x] JSON-LD from the job pages a career site links from its listing pages, for employers without a
+      job-board API; ING added ([ADR 0012](adr/0012-json-ld-listing-connector.md))
 - [ ] More connectors where a documented public source exists (Workable and Recruitee are on hold,
       see ADR 0006)
 - [ ] Source health monitoring and alerting

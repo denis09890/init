@@ -101,6 +101,7 @@ public interface JobSourceConnector {
 | Lever | `api.lever.co/v0/postings/{site}?mode=json` (EU: `api.eu.lever.co`) | Paged with `skip`/`limit`. `workplaceType` documented as `on-site`, returned as `onsite`; both accepted. |
 | SmartRecruiters | `api.smartrecruiters.com/v1/companies/{id}/postings?country=ro` | Paged with `offset`/`limit` (max 100) until `totalFound`. The list has no description, so each posting's details are fetched and stored as the raw payload. |
 | JSON-LD | the career page URL | robots.txt checked first. Reads `<script type="application/ld+json">` blocks, including `@graph`; skips broken blocks; does not follow links. |
+| JSON-LD listing | `<listing URL with optional {page}>\|<job path prefix>` | Reads the listing pages (`{page}` = 1, 2, ... until no new link, a 404/410, or 20 pages), follows same-host links under the prefix (at most 300), and parses each job page like the JSON-LD connector. robots.txt checked for every URL. A job page that is gone (404/410) is skipped; any other failure fails the run. [ADR 0012](adr/0012-json-ld-listing-connector.md). |
 | Ashby | `api.ashbyhq.com/posting-api/job-board/{board}` | One response, no paging. Unlisted jobs (`isListed: false`) are skipped. The country is a name, so only Romania is mapped to `RO`; secondary locations are kept (a remote role lists the countries it is open to). |
 | Personio | `{company}.jobs.personio.de/xml` | One XML document, read as bytes so its declared encoding wins, parsed with the JDK with DTDs refused (no XXE). Each position is stored as JSON with the same element names. The feed has no link per position, so `jobUrl` is built from the documented pattern `/job/{id}`. The company must be a single DNS label, since it becomes a host name. |
 
@@ -188,6 +189,8 @@ else `*`; longest match wins; `*` and `$` supported; a missing robots.txt allows
 identifies itself as `InitBot/0.1 (+https://github.com/denis09890/init)`, and extracts
 `<script type="application/ld+json">` blocks with jsoup, keeping objects of type `JobPosting`.
 Postings without an identifier or URL get a stable id derived from their title and date.
+The JSON-LD listing connector applies the same rules to every listing and job page it visits, and
+reads `robots.txt` once per run.
 
 ## Classification
 
