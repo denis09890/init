@@ -8,9 +8,11 @@
 #   scripts/check-ats-sources.ps1, and a person checks that the board really belongs to the company.
 # - `example: true` marks the first entries, added as verified examples before the catalog grew.
 #
-# Source fields: type (GREENHOUSE | LEVER | SMARTRECRUITERS | ASHBY | PERSONIO | JSON_LD), identifier
-# (board token, company id, Ashby board name, Personio subdomain or career page URL), region
-# (GLOBAL | EU, default GLOBAL; Lever only).
+# Source fields: type (GREENHOUSE | LEVER | SMARTRECRUITERS | ASHBY | PERSONIO | JSON_LD |
+# JSON_LD_LISTING), identifier (board token, company id, Ashby board name, Personio subdomain, career
+# page URL, or for JSON_LD_LISTING "<listing URL with optional {page}>|<job path prefix>"), region
+# (GLOBAL | EU, default GLOBAL; Lever only). JSON-LD sources are added only where robots.txt allows the
+# pages and the site's terms do not forbid automated access or reproduction (ADR 0012).
 init:
   catalog:
     companies:
@@ -207,3 +209,14 @@ init:
         sources:
           - type: GREENHOUSE
             identifier: nix
+
+      # Verified 2026-11-30: careers.ing.com has no job-board API, but every job page carries a
+      # schema.org JobPosting in JSON-LD (identifier "REQ-...", addressCountry "RO"). The Romania
+      # location page lists ~79 jobs, 15 per page (/2/1, /2/2, ...). robots.txt disallows only
+      # /search-jobs/; no terms of use restrict automated access. Covers ING Hubs Romania and ING Bank.
+      - name: ING
+        slug: ing
+        website: https://careers.ing.com
+        sources:
+          - type: JSON_LD_LISTING
+            identifier: "https://careers.ing.com/en/location/romania-jobs/2618/798549/2/{page}|/en/job/"

@@ -19,7 +19,7 @@ import jakarta.persistence.Table;
 
 /**
  * Where a company's postings are fetched from: an ATS board (identified by its board token or
- * company id) or a career page URL with JSON-LD.
+ * company id), a career page URL with JSON-LD, or a listing page whose job pages carry JSON-LD.
  */
 @Entity
 @Table(name = "company_sources")
