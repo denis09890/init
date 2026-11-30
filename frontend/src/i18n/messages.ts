@@ -10,6 +10,7 @@ export const en = {
   'layout.footer':
     "Postings are collected from companies' public career pages and job-board APIs. Init shows a short preview and always links to the original posting.",
   'layout.privacy': 'Privacy',
+  'layout.terms': 'Terms',
 
   'common.cancel': 'Cancel',
   'common.saving': 'Saving…',
@@ -245,6 +246,7 @@ export const en = {
   'notFound.back': 'Back to postings',
 
   'privacy.title': 'Privacy policy',
+  'terms.title': 'Terms of use',
 } as const
 
 export type MessageKey = keyof typeof en
@@ -256,6 +258,7 @@ export const ro: Record<MessageKey, string> = {
   'layout.footer':
     'Anunțurile sunt preluate din paginile publice de cariere ale companiilor și din API-urile platformelor de recrutare. Init arată o scurtă previzualizare și trimite mereu la anunțul original.',
   'layout.privacy': 'Confidențialitate',
+  'layout.terms': 'Termeni',
 
   'common.cancel': 'Renunță',
   'common.saving': 'Se salvează…',
@@ -492,4 +495,5 @@ export const ro: Record<MessageKey, string> = {
   'notFound.back': 'Înapoi la anunțuri',
 
   'privacy.title': 'Politica de confidențialitate',
+  'terms.title': 'Termeni și condiții',
 }

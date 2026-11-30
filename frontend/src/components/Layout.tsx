@@ -26,6 +26,10 @@ export default function Layout() {
           <Link to="/privacy" className="underline hover:text-indigo-600 dark:hover:text-indigo-400">
             {t('layout.privacy')}
           </Link>
+          {' · '}
+          <Link to="/terms" className="underline hover:text-indigo-600 dark:hover:text-indigo-400">
+            {t('layout.terms')}
+          </Link>
         </p>
       </footer>
     </div>

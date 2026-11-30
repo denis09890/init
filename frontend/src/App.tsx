@@ -8,6 +8,7 @@ import PostingsPage from './pages/PostingsPage.tsx'
 import PrivacyPage from './pages/PrivacyPage.tsx'
 import ProfilePage from './pages/ProfilePage.tsx'
 import SavedSearchesPage from './pages/SavedSearchesPage.tsx'
+import TermsPage from './pages/TermsPage.tsx'
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="searches" element={<SavedSearchesPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="terms" element={<TermsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
