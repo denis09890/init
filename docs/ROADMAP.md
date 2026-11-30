@@ -30,7 +30,7 @@
 instructions; ingestion of the example companies works end to end and the postings appear in the
 frontend.
 
-## Milestone 2 — Intelligence
+## Milestone 2 — Intelligence (complete)
 
 - [x] More companies: the catalog grew from 3 to 15 verified companies, with a lookup script
       (`scripts/check-ats-sources.ps1`); a second round of about 200 candidates
@@ -45,13 +45,12 @@ frontend.
       rules; [ADR 0007](adr/0007-llm-classifier.md)); off by default
 - [x] Measure the LLM classifier against the same evaluation set: higher recall, lower precision and
       domain accuracy than the rules on excerpts, so it stays off ([EVALUATION.md](EVALUATION.md))
-- [ ] Measure both classifiers on full descriptions (local export, not committed)
 - [x] Production image: one container serving the API and the frontend, `prod` profile, built in CI
       ([DEPLOYMENT.md](DEPLOYMENT.md))
 - [x] Public read-only deployment: [init-yddc.onrender.com](https://init-yddc.onrender.com) (Render web
       service from the Dockerfile, Neon PostgreSQL in Frankfurt)
 
-## Milestone 3 — Users
+## Milestone 3 — Users (complete)
 
 - [x] Accounts and profiles: sign-in with GitHub or Google, profile with field of study, year, skills
       and preferred cities, account deletion ([ADR 0008](adr/0008-accounts-with-oauth2-login.md))
@@ -63,6 +62,7 @@ frontend.
 - [x] "Hiring now" section (companies with the most early-career postings in the last 14 days)
 - [x] Account menu with theme and language; the whole site in English and Romanian; sign-in asked only
       when saving ([ADR 0011](adr/0011-two-languages-and-themes.md))
+- [x] Privacy policy and terms of use on the site, MIT license for the code
 - [ ] ~~Deadline calendar~~: dropped, the job-board APIs Init reads almost never publish a deadline
 
 ## Milestone 4 — Growth
@@ -74,3 +74,4 @@ frontend.
 - [ ] More connectors where a documented public source exists (Workable and Recruitee are on hold,
       see ADR 0006)
 - [ ] Source health monitoring and alerting
+- [ ] Measure both classifiers on full descriptions instead of excerpts (local export, not committed)

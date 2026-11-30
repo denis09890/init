@@ -137,9 +137,14 @@ export default function AccountMenu() {
           </fieldset>
 
           <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
-            <Link to="/privacy" onClick={close} className="text-slate-600 hover:underline dark:text-slate-300">
-              {t('layout.privacy')}
-            </Link>
+            <span className="flex gap-3">
+              <Link to="/privacy" onClick={close} className="text-slate-600 hover:underline dark:text-slate-300">
+                {t('layout.privacy')}
+              </Link>
+              <Link to="/terms" onClick={close} className="text-slate-600 hover:underline dark:text-slate-300">
+                {t('layout.terms')}
+              </Link>
+            </span>
             {me && (
               <button type="button" className="btn-secondary px-3 py-1" onClick={() => void signOut()}>
                 {t('menu.signOut')}
